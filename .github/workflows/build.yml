@@ -16,13 +16,13 @@ jobs:
           node-version: 22
       # No lock file, so this tests what a host resolves, under pnpm's own checks. No rule set's packages are installed
       #  here, as theirs come from GitHub: what needs them is built and tested in web-renderer, below.
-      # pnpm already waits a day before installing a new release (1440 minutes is its default, written here to be
-      #  plain): this file's job is to exempt our own (@civ-clone), which are often only minutes old. Without it, a
-      #  package asked for by name is let through and the packages that depend on it keep the release before, so there
-      #  are two copies of it. The file is gitignored, so each job writes it.
+      # pnpm won't install a release until it's a day old, except our own (@civ-clone), which are often only minutes old.
+      #  The wait is strict: when no version older than a day fits, the install fails rather than take a newer one.
+      #  The file is gitignored, so each job writes it.
       - run: |
           cat > pnpm-workspace.yaml <<'YAML'
           minimumReleaseAge: 1440
+          minimumReleaseAgeStrict: true
           minimumReleaseAgeExclude:
             - '@civ-clone/*'
           YAML
@@ -58,6 +58,7 @@ jobs:
       - run: |
           cat > pnpm-workspace.yaml <<'YAML'
           minimumReleaseAge: 1440
+          minimumReleaseAgeStrict: true
           minimumReleaseAgeExclude:
             - '@civ-clone/*'
           YAML
