@@ -1,0 +1,57 @@
+name: Build and test the plugin
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No lock file, so this tests what a host resolves, under pnpm's own checks. No rule set's packages are installed
+      #  here, as theirs come from GitHub: what needs them is built and tested in web-renderer, below.
+      - run: pnpm install --no-frozen-lockfile --ignore-scripts
+      - run: npm run prettier:check
+      - run: npm run ts:compile -- --force
+      - run: npm run prettier:format
+      # Stale or never committed output fails, as the packages are published as they are committed.
+      - run: |
+          git status --short --untracked-files=all -- '*.js' '*.d.ts' '*.js.map'
+          test -z "$(git status --porcelain --untracked-files=all -- '*.js' '*.d.ts' '*.js.map')"
+      - run: npm test
+
+  # The sets' glue built and every package tested in civ.one's renderer, which installs the sets' packages, and the
+  #  plugin played there with and without, saved and loaded, from a seed.
+  web-renderer:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: civ-clone/web-renderer
+          path: web-renderer
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The plugin's own, for the engine packages `main` hasn't got yet (`integration/install.js`).
+      - run: pnpm install --no-frozen-lockfile --ignore-scripts --ignore-workspace
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+        working-directory: web-renderer
+      - run: npm run build:in-renderer -- web-renderer
+      - run: npx prettier --config .prettierrc --write 'packages/**/*.ts'
+      - run: |
+          git status --short --untracked-files=all -- '*.js' '*.d.ts' '*.js.map'
+          test -z "$(git status --porcelain --untracked-files=all -- '*.js' '*.d.ts' '*.js.map')"
+      - run: npm run test:in-renderer -- web-renderer
+      - run: node integration/run.js web-renderer civ2 civ1
