@@ -15,6 +15,7 @@ import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
 import GreatPersonBorn from '@civ-clone/core-great-person/Rules/GreatPersonBorn';
 import Player from '@civ-clone/core-player/Player';
 import { expect } from 'chai';
+import { greatPersonKinds } from '@civ-clone/core-great-person/GreatPersonKinds';
 import { greatPeopleBorn } from '@civ-clone/core-great-person/GreatPeopleBorn';
 import setUp from './lib/setUp';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
@@ -64,6 +65,20 @@ describe('names', (): void => {
       )[0]
     );
     expect(bear(game, GreatScientist, player, city).name()).to.equal(third);
+  });
+
+  it("should give a set's own kind of a kind its kind's names, counted with it", async (): Promise<void> => {
+    class GreatInventor extends GreatScientist {}
+
+    const { city, game, player } = await setUp(register);
+
+    game.extension(greatPersonKinds).register(GreatInventor);
+
+    expect(bear(game, GreatScientist, player, city).name()).to.equal('Euclid');
+    expect(bear(game, GreatInventor, player, city).name()).to.equal('Hypatia');
+    expect(bear(game, GreatScientist, player, city).name()).to.equal(
+      'Aryabhata'
+    );
   });
 
   it('should name a Great General born of battles too', async (): Promise<void> => {

@@ -13,9 +13,10 @@ export declare const greatPersonNamesFor: (
 ) => string[];
 /**
  * Gives `greatPerson` its name, just born: the next of its kind's names not yet given in this game, counted from how
- *  many of its kind have been born to every player (which its birth has already counted, and which is saved), so no two
- *  great people of a game share a name and a loaded game goes on from where it was. Once its kind's names have all been
- *  given, or for a kind with none, it keeps the name of its kind. A great person with a name already keeps it.
+ *  many great people named from the same list have been born to every player (which its birth has already counted,
+ *  and which is saved), so no two great people of a game share a name, a set's own kind of a kind (a Great Inventor
+ *  that is a Great Scientist) shares its kind's names, and a loaded game goes on from where it was. Once the names have
+ *  all been given, or for a kind with none, it keeps the name of its kind. A great person with a name already keeps it.
  */
 export declare const nameGreatPerson: (
   greatPerson: GreatPerson,

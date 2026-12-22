@@ -169,6 +169,12 @@ const [scenario, file] = process.argv.slice(2),
                 .filter((unit) => unit instanceof GreatPerson)
                 .map((unit) => typeNameOf(unit.constructor as never))
                 .sort(),
+              // Their names, so a load must give those back too.
+              greatPeopleNames: defaultGame.units
+                .getByPlayer(player)
+                .filter((unit) => unit instanceof GreatPerson)
+                .map((unit) => unit.name())
+                .sort(),
               // The furthest any of the player's cities has got, as a share of its threshold.
               furthest: Math.max(
                 0,
@@ -686,6 +692,7 @@ engine.on('great-people:born', (greatPerson: GreatPerson, city: City) => {
   born.push({
     turn: turn(),
     kind: typeNameOf(greatPerson.constructor as never),
+    name: greatPerson.name(),
     player: players().indexOf(greatPerson.player()),
     size: sizeOf(city),
   });

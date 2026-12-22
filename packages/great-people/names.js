@@ -1,41 +1,9 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || (function () {
-    var ownKeys = function(o) {
-        ownKeys = Object.getOwnPropertyNames || function (o) {
-            var ar = [];
-            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
-            return ar;
-        };
-        return ownKeys(o);
-    };
-    return function (mod) {
-        if (mod && mod.__esModule) return mod;
-        var result = {};
-        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
-        __setModuleDefault(result, mod);
-        return result;
-    };
-})();
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.nameGreatPerson = exports.greatPersonNamesFor = exports.greatPersonNames = exports.greatPersonNameMaxLength = void 0;
 const Kinds_1 = require("@civ-clone/core-great-person/Kinds");
-const GreatPeopleBorn_1 = __importStar(require("@civ-clone/core-great-person/GreatPeopleBorn"));
+const GreatPeopleBorn_1 = require("@civ-clone/core-great-person/GreatPeopleBorn");
+const GreatPersonKinds_1 = require("@civ-clone/core-great-person/GreatPersonKinds");
 const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
 /** The longest name a unit is given, as long as a player may give one. */
 exports.greatPersonNameMaxLength = 24;
@@ -166,26 +134,37 @@ exports.greatPersonNames = [
         ],
     ],
 ];
-/** The names for `greatPerson`'s kind, or none for a kind with no list. */
-const greatPersonNamesFor = (greatPerson) => {
+/** The list for great people of `Kind`: its own, or the nearest of its kind's it is a kind of. */
+const listOf = (Kind) => {
     var _a, _b;
-    return (_b = (_a = exports.greatPersonNames.find(([Kind]) => greatPerson instanceof Kind)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : [];
+    return (_b = (_a = exports.greatPersonNames.find(([Listed]) => Kind === Listed || Kind.prototype instanceof Listed)) === null || _a === void 0 ? void 0 : _a[1]) !== null && _b !== void 0 ? _b : null;
 };
+/** The names for `greatPerson`'s kind, or none for a kind with no list. */
+const greatPersonNamesFor = (greatPerson) => { var _a; return (_a = listOf(greatPerson.constructor)) !== null && _a !== void 0 ? _a : []; };
 exports.greatPersonNamesFor = greatPersonNamesFor;
 /**
  * Gives `greatPerson` its name, just born: the next of its kind's names not yet given in this game, counted from how
- *  many of its kind have been born to every player (which its birth has already counted, and which is saved), so no two
- *  great people of a game share a name and a loaded game goes on from where it was. Once its kind's names have all been
- *  given, or for a kind with none, it keeps the name of its kind. A great person with a name already keeps it.
+ *  many great people named from the same list have been born to every player (which its birth has already counted,
+ *  and which is saved), so no two great people of a game share a name, a set's own kind of a kind (a Great Inventor
+ *  that is a Great Scientist) shares its kind's names, and a loaded game goes on from where it was. Once the names have
+ *  all been given, or for a kind with none, it keeps the name of its kind. A great person with a name already keeps it.
  */
 const nameGreatPerson = (greatPerson, game) => {
-    if (greatPerson.name() !== null) {
+    const Kind = greatPerson.constructor, names = listOf(Kind);
+    if (greatPerson.name() !== null || names === null) {
         return;
     }
-    const names = (0, exports.greatPersonNamesFor)(greatPerson), kind = (0, DataObject_1.typeNameOf)(greatPerson.constructor), born = game
+    const kinds = game.extension(GreatPersonKinds_1.greatPersonKinds), ownKind = (0, DataObject_1.typeNameOf)(Kind), born = game
         .extension(GreatPeopleBorn_1.greatPeopleBorn)
         .entries()
-        .reduce((total, entry) => total + (entry instanceof GreatPeopleBorn_1.default ? entry.count(kind) : 0), 0), name = names[born - 1];
+        // By what each says it has, not `instanceof`, so a second copy of core-great-person can't make none count.
+        .flatMap((entry) => { var _a, _b, _c; return Object.entries((_c = (_b = (_a = entry).born) === null || _b === void 0 ? void 0 : _b.call(_a)) !== null && _c !== void 0 ? _c : {}); })
+        .reduce((total, [name, count]) => {
+        const BornKind = name === ownKind ? Kind : kinds.named(name);
+        return BornKind !== null && listOf(BornKind) === names
+            ? total + count
+            : total;
+    }, 0), name = names[born - 1];
     if (name !== undefined) {
         greatPerson.setName(name);
     }

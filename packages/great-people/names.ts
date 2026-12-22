@@ -9,6 +9,7 @@ import Game from '@civ-clone/core-game/Game';
 import GreatPeopleBorn, {
   greatPeopleBorn,
 } from '@civ-clone/core-great-person/GreatPeopleBorn';
+import { greatPersonKinds } from '@civ-clone/core-great-person/GreatPersonKinds';
 import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 
@@ -143,36 +144,50 @@ export const greatPersonNames: [typeof GreatPerson, string[]][] = [
   ],
 ];
 
+/** The list for great people of `Kind`: its own, or the nearest of its kind's it is a kind of. */
+const listOf = (Kind: typeof GreatPerson): string[] | null =>
+  greatPersonNames.find(
+    ([Listed]): boolean => Kind === Listed || Kind.prototype instanceof Listed
+  )?.[1] ?? null;
+
 /** The names for `greatPerson`'s kind, or none for a kind with no list. */
 export const greatPersonNamesFor = (greatPerson: GreatPerson): string[] =>
-  greatPersonNames.find(
-    ([Kind]): boolean => greatPerson instanceof Kind
-  )?.[1] ?? [];
+  listOf(greatPerson.constructor as typeof GreatPerson) ?? [];
 
 /**
  * Gives `greatPerson` its name, just born: the next of its kind's names not yet given in this game, counted from how
- *  many of its kind have been born to every player (which its birth has already counted, and which is saved), so no two
- *  great people of a game share a name and a loaded game goes on from where it was. Once its kind's names have all been
- *  given, or for a kind with none, it keeps the name of its kind. A great person with a name already keeps it.
+ *  many great people named from the same list have been born to every player (which its birth has already counted,
+ *  and which is saved), so no two great people of a game share a name, a set's own kind of a kind (a Great Inventor
+ *  that is a Great Scientist) shares its kind's names, and a loaded game goes on from where it was. Once the names have
+ *  all been given, or for a kind with none, it keeps the name of its kind. A great person with a name already keeps it.
  */
 export const nameGreatPerson = (
   greatPerson: GreatPerson,
   game: Pick<Game, 'extension'>
 ): void => {
-  if (greatPerson.name() !== null) {
+  const Kind = greatPerson.constructor as typeof GreatPerson,
+    names = listOf(Kind);
+
+  if (greatPerson.name() !== null || names === null) {
     return;
   }
 
-  const names = greatPersonNamesFor(greatPerson),
-    kind = typeNameOf(greatPerson.constructor),
+  const kinds = game.extension(greatPersonKinds),
+    ownKind = typeNameOf(Kind),
     born = game
       .extension(greatPeopleBorn)
       .entries()
-      .reduce(
-        (total: number, entry): number =>
-          total + (entry instanceof GreatPeopleBorn ? entry.count(kind) : 0),
-        0
-      ),
+      // By what each says it has, not `instanceof`, so a second copy of core-great-person can't make none count.
+      .flatMap((entry): [string, number][] =>
+        Object.entries((entry as GreatPeopleBorn).born?.() ?? {})
+      )
+      .reduce((total: number, [name, count]): number => {
+        const BornKind = name === ownKind ? Kind : kinds.named(name);
+
+        return BornKind !== null && listOf(BornKind) === names
+          ? total + count
+          : total;
+      }, 0),
     name = names[born - 1];
 
   if (name !== undefined) {
