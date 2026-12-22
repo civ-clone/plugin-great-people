@@ -16,8 +16,9 @@ great tile improvement. Cities can have Engineers, a specialist who makes shield
 | `ui-great-people`         | The page: the city screen's section, notices, the orders' keys and icons, the golden age's top bar.       |
 
 What a great person is, each city's progress and each player's count are
-[`core-great-person`](https://github.com/civ-clone/core-great-person). The Research order is
-[`base-unit-action-great-person`](https://github.com/civ-clone/base-unit-action-great-person).
+[`core-great-person`](https://github.com/civ-clone/core-great-person). The great people's orders (Research, hurrying a
+build, a trade mission, starting a golden age, joining a city and building a great improvement) and what a great person
+is as a unit are [`base-unit-action-great-person`](https://github.com/civ-clone/base-unit-action-great-person).
 
 ## How a city earns points
 
@@ -78,7 +79,9 @@ next 200, then 300 and so on, 100 more each time until 1,000, and 200 more each 
 one is born there, of a kind drawn at random, each kind as likely as its share of the city's points. What is left over
 stays, of each kind as it was. A great person has no home city, so it costs its city nothing. The barbarians earn no points.
 
-A computer player's Great Scientist does its Research at once
+A Great Scientist's Research order (Shift+G) is offered whether or not anything is being researched: with nothing, it
+opens the research choice first, and finishes the advance chosen. A computer player's Great Scientist does its Research
+at once while its player researches something
 ([`base-strategy-great-person`](https://github.com/civ-clone/base-strategy-great-person)).
 
 ## The Engineer and the Merchant
@@ -102,8 +105,9 @@ specialists, so a citizen taken off a tile is still an Entertainer, and cycling 
 while a city builds a Wonder, as long as the city makes more shields for it, isn't short of food and isn't in disorder,
 and turns them back otherwise.
 
-The city screen shows an Engineer with the Entertainer's icon for now: which icon a specialist has is the renderer's own
-list. Its placeholder sprite, `great-people/engineer-specialist`, is where the art goes once a plugin can name one.
+The city screen draws an Engineer with its own icon, after the built-in kinds of specialist (web-renderer's
+`specialistKinds`, at 40), so its number key comes after theirs. The icon is a placeholder for now, the Great Engineer's
+badge, in the sprite `great-people/engineer-specialist`, where the art will go.
 
 Great people can't be bribed and are never given a home city once the sets' copies of base-unit-action-bribe-unit and
 base-unit-action-rules give `Unbribable` and `NoHomeCity`, which the add-on finds for itself; until then they can be

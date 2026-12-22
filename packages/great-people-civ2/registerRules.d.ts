@@ -15,7 +15,9 @@ export declare const wonders: WonderPoints[];
  * A city's content, happy and unhappy citizens, as Civilization II's own staged happiness works them out from
  *  `cityYields`, its yields as the set's pass worked them out: for the golden age meter.
  */
-export declare const citizensOf: (game: Pick<Game, "cityGrowth" | "playerGovernments" | "specialists">) => (city: City, cityYields: Yield[]) => MeterWeights;
+export declare const citizensOf: (
+  game: Pick<Game, 'cityGrowth' | 'playerGovernments' | 'specialists'>
+) => (city: City, cityYields: Yield[]) => MeterWeights;
 /**
  * Where the golden age's shield goes among Civilization II's tile yield steps: after the government's penalty and
  *  pollution's halving, as in Civilization's tiles, and before the floor (§3). The pipeline has no step of its own for

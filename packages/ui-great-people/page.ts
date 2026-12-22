@@ -50,6 +50,9 @@ import { greatGeneralMark } from './marks';
 import { unitMarks } from '@civ-clone/ui-client/lib/unitMarks';
 import { unitActionKeys } from '@civ-clone/ui-client/lib/unitActionKeys';
 import { yieldKinds } from '@civ-clone/ui-assets/lib/yieldKinds';
+import { specialistKinds } from '@civ-clone/ui-client/lib/specialists';
+import { ENGINEER_SPECIALIST_ORDER, researchPrompt } from './research';
+import { unitActionPrompts } from '@civ-clone/ui-client/lib/unitActionPrompts';
 
 /** A city's great people, as the add-on sends them to the city's own player (`greatPeople`). */
 type CityGreatPeople = {
@@ -311,7 +314,10 @@ export const improvementLooksOf: {
  *  - the great people's own orders are on Shift+G, whichever the unit has: the Great Scientist's Research, its button
  *    the unit with a flask over it, the Great Engineer's order to hurry a build, with a hammer, and the Great
  *    Merchant's trade mission, with a coin, given to a rival's city beside it as a Caravan's trade route is;
- *  - the Engineer specialist has a placeholder sprite (`ENGINEER_SPECIALIST_SPRITE`), which nothing shows yet;
+ *  - the city screen draws an Engineer specialist with its placeholder sprite (`ENGINEER_SPECIALIST_SPRITE`), after the
+ *    built-in kinds of specialist (`ENGINEER_SPECIALIST_ORDER`), so its number key comes after theirs;
+ *  - the Research order with nothing being researched opens the research choice first, then finishes the advance
+ *    chosen;
  *  - great people have their own heading in the Civilopedia, after the units';
  *  - a Great General has its banner by it on the map, and each of its player's units its aura reaches the banner's
  *    outline (`greatGeneralMark`), on the 3D map's flags too;
@@ -355,7 +361,14 @@ export default (scope: GameScope): void => {
       ),
     },
   });
+  scope.register(specialistKinds, 'EngineerSpecialist', {
+    order: ENGINEER_SPECIALIST_ORDER,
+    icon: ENGINEER_SPECIALIST_SPRITE,
+  });
   scope.register(unitActionKeys, 'CompleteResearch', { key: 'G' });
+  scope.register(unitActionPrompts, 'CompleteResearch', {
+    prompt: researchPrompt,
+  });
   scope.register(orderMarks, 'great-people-research', {
     ...researchMark,
     drawn: { version: 'great-people-1', draw: drawResearchMark },

@@ -371,8 +371,8 @@ export const drawTradeMark = (context: CanvasRenderingContext2D): void => {
 
 /**
  * The Engineer specialist's sprite: a placeholder, the Great Engineer's hammer on its badge, until there is art for
- *  it. The city screen can't show it yet: which icon a specialist has is the renderer's own list, for the sets' three
- *  kinds, so an Engineer shows the Entertainer's there. The art goes in this sprite once a plugin can name one.
+ *  it. The city screen draws an Engineer with it (`specialistKinds`, after the built-in kinds); the art goes in this
+ *  sprite when there is some.
  */
 export const ENGINEER_SPECIALIST_SPRITE = 'great-people/engineer-specialist';
 

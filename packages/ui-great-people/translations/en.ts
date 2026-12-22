@@ -81,7 +81,7 @@ i18next.addResources('en', 'default', {
     'giving the units built there enough experience for their next level',
   'Civilopedia.name.CompleteResearch': 'Research',
   'Civilopedia.text.CompleteResearch':
-    'A Great Scientist on its tile, with moves left, finishes the advance its civilization is researching, and is gone. It can’t while nothing is being researched.',
+    'A Great Scientist on its tile, with moves left, finishes the advance its civilization is researching, and is gone. With nothing being researched, its civilization chooses an advance first, and it finishes that one.',
   'Civilopedia.name.HurryBuild': 'Hurry',
   'Civilopedia.text.HurryBuild':
     'A Great Engineer in one of its civilization’s cities, with moves left, adds shields to what the city is building, and is gone: how many depends on the game’s rules, but never more than are left to build. It can’t while the city builds nothing, or has nothing left to build. Several can hurry the same build.',
