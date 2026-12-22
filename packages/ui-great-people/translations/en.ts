@@ -146,6 +146,12 @@ i18next.addResources('en', 'notification', {
     '$t({{unit._}}.name, { "defaultValue": "{{unit._}}", "ns": "unit" })',
   'GreatPeople.generalBorn.body':
     'A $t({{unit._}}.name, { "defaultValue": "{{unit._}}", "ns": "unit" }) has risen from our army’s victories, near {{- city, cityName}}.',
+  'GreatPeople.bornNamed.title': '{{- name}}',
+  'GreatPeople.bornNamed.body':
+    '{{- name}}, a $t({{unit._}}.name, { "defaultValue": "{{unit._}}", "ns": "unit" }), has been born in {{- city, cityName}}.',
+  'GreatPeople.generalBornNamed.title': '{{- name}}',
+  'GreatPeople.generalBornNamed.body':
+    '{{- name}}, a $t({{unit._}}.name, { "defaultValue": "{{unit._}}", "ns": "unit" }), has risen from our army’s victories, near {{- city, cityName}}.',
   'GreatPeople.hurried.title': '{{- city, cityName}}',
   'GreatPeople.hurried.body_one':
     'A Great Engineer has added {{count, number}} shield to what {{- city, cityName}} is building.',

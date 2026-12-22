@@ -18,6 +18,7 @@ import {
 import { improveRules } from '@civ-clone/base-unit-action-great-person/improve';
 import Effect from '@civ-clone/core-rule/Effect';
 import Game from '@civ-clone/core-game/Game';
+import High from '@civ-clone/core-rule/Priorities/High';
 import { GoldenAgeCause } from '@civ-clone/base-golden-age/causes';
 import GoldenAgeEnded from '@civ-clone/base-golden-age/Rules/GoldenAgeEnded';
 import GoldenAgeStarted from '@civ-clone/base-golden-age/Rules/GoldenAgeStarted';
@@ -36,6 +37,7 @@ import { goldenAgeRules } from '@civ-clone/base-unit-action-great-person/goldenA
 import { hurryRules } from '@civ-clone/base-unit-action-great-person/hurry';
 import { tradeMissionRules } from '@civ-clone/base-unit-action-great-person/trade';
 import { greatPersonTraitsOf, registerGenerals } from './generals';
+import { nameGreatPerson } from './names';
 import { greatPersonUnitRules } from '@civ-clone/base-unit-action-great-person/unitRules';
 import { registerGoldenAges } from '@civ-clone/base-golden-age/goldenAge';
 import { registerGreatPeople } from '@civ-clone/core-great-person/greatPeople';
@@ -117,9 +119,10 @@ export const vetoRules = (
  *  new units veterans (`joinRules`); each can build its kind's great tile improvement at once (`improveRules`,
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
- *  off again); computer players do either with great people that have nothing
- *  better to do. The engine's listeners are told of each birth (`GREAT_PERSON_BORN`), of golden ages starting and
- *  ending, of each build hurried and trade mission's gold, and of each joining and great improvement built.
+ *  off again); computer players do either with great people that have nothing better to do. Each great person is
+ *  given a real person's name when born (`nameGreatPerson`). The engine's listeners are told of each birth
+ *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
+ *  each joining and great improvement built.
  *
  * Great Generals come from battles won at war, against the odds most (`registerGenerals`, base-great-general), with
  *  their own threshold, and give the units near them an aura; computer players keep theirs with their largest stack,
@@ -193,6 +196,13 @@ export const register = (game: Game): void => {
       new Effect((unit: Unit, city: City, gold: number): void => {
         game.engine.emit(GREAT_PERSON_TRADED, unit.player(), city, gold);
       })
+    ),
+    new GreatPersonBorn(
+      'great-people:great-person/born/name',
+      new High(),
+      new Effect((greatPerson: GreatPerson): void =>
+        nameGreatPerson(greatPerson, game)
+      )
     ),
     new GreatPersonBorn(
       'great-people:great-person/born/tell',

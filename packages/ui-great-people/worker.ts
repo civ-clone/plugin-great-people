@@ -133,10 +133,10 @@ contribute('@civ-clone/ui-great-people', {
       (ctx, unit: GreatPerson, city: City) =>
         ctx.view.owns(unit.player())
           ? new Notification(
-              unit instanceof GreatGeneral
-                ? 'GreatPeople.generalBorn'
-                : 'GreatPeople.born',
-              { unit, city },
+              `GreatPeople.${
+                unit instanceof GreatGeneral ? 'generalBorn' : 'born'
+              }${unit.name() === null ? '' : 'Named'}`,
+              { unit, city, name: unit.name() },
               true
             )
           : null,

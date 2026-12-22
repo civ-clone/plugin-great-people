@@ -19,6 +19,7 @@ __exportStar(require("./EngineerSpecialist"), exports);
 __exportStar(require("./engineers"), exports);
 __exportStar(require("./generals"), exports);
 __exportStar(require("./goldenAges"), exports);
+__exportStar(require("./names"), exports);
 __exportStar(require("./numbers"), exports);
 __exportStar(require("./points"), exports);
 __exportStar(require("./registerRules"), exports);

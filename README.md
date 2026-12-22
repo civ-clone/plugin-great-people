@@ -79,6 +79,11 @@ next 200, then 300 and so on, 100 more each time until 1,000, and 200 more each 
 one is born there, of a kind drawn at random, each kind as likely as its share of the city's points. What is left over
 stays, of each kind as it was. A great person has no home city, so it costs its city nothing. The barbarians earn no points.
 
+Each great person is named after a real person when born, Great Generals too: the next of its kind's names
+(`greatPersonNames`) not yet given in the game, by every player, so no two share a name. Once a kind's names are all
+given, the next is known only by its kind. The name is the unit's own (core-unit's `setName`), so it is saved, and a
+player can rename it.
+
 A Great Scientist's Research order (Shift+G) is offered whether or not anything is being researched: with nothing, it
 opens the research choice first, and finishes the advance chosen. A computer player's Great Scientist does its Research
 at once while its player researches something
