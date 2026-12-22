@@ -1,0 +1,43 @@
+{
+  "name": "@civ-clone/great-people-civ2",
+  "version": "0.1.0",
+  "description": "Great people in a civ-clone game under Civilization II’s rules: what earns its cities great person points (its specialists, its Wonders and its size), Civilization IV’s threshold and kind, the Great Scientist’s research, and golden ages: their length, the production bonus in the set’s tile yields, and the happiness meter from the set’s own happiness. Part of any game that has both, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-great-people.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/great-people",
+      "@civ-clone/civ2-city",
+      "@civ-clone/civ2-wonder"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-city-yield-gold": "^0.1.1",
+    "@civ-clone/base-city-yield-luxuries": "^0.1.0",
+    "@civ-clone/base-city-yield-research": "^0.1.0",
+    "@civ-clone/base-combat-rounds": "^0.1.1",
+    "@civ-clone/base-golden-age": "^0.1.0",
+    "@civ-clone/base-great-improvement": "^0.1.0",
+    "@civ-clone/base-terrain-yield-production": "^0.1.0",
+    "@civ-clone/base-terrain-yield-trade": "^0.1.0",
+    "@civ-clone/base-unit-action-great-person": "^0.1.0",
+    "@civ-clone/base-wonder": "^0.1.4",
+    "@civ-clone/civ2-city": "*",
+    "@civ-clone/civ2-city-happiness": "*",
+    "@civ-clone/civ2-wonder": "*",
+    "@civ-clone/core-city": "^0.1.28",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-great-person": "^0.1.0",
+    "@civ-clone/core-rule": "^0.1.13",
+    "@civ-clone/core-unit": "^0.1.36",
+    "@civ-clone/core-yield": "^0.1.6",
+    "@civ-clone/great-people": "^0.1.0"
+  }
+}

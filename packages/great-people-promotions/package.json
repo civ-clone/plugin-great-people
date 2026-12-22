@@ -1,0 +1,31 @@
+{
+  "name": "@civ-clone/great-people-promotions",
+  "version": "0.1.0",
+  "description": "Great people with Promotions, in a civ-clone game: a Great General who has joined a city gives the units built there enough experience for a promotion, instead of making them veterans, and half the experience a unit gains in a battle that counts towards a Great General counts towards one too. Part of any game that has both add-ons, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-great-people.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/great-people",
+      "@civ-clone/promotions"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-great-general": "^0.1.0",
+    "@civ-clone/base-unit-experience": "^0.1.0",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-great-person": "^0.1.0",
+    "@civ-clone/core-rule": "^0.1.13",
+    "@civ-clone/core-unit": "^0.1.36",
+    "@civ-clone/core-unit-promotion": "^0.1.2",
+    "@civ-clone/great-people": "^0.1.0",
+    "@civ-clone/promotions": "^0.1.0"
+  }
+}

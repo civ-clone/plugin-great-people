@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "exclude": [
+    "node_modules",
+    "**/*.d.ts",
+    "packages/*/tests/**",
+    "packages/great-people-civ1/**",
+    "packages/great-people-civ2/**",
+    "packages/ui-great-people/**"
+  ]
+}

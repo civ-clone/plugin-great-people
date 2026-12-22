@@ -1,0 +1,457 @@
+import {
+  ENGINEER_SPECIALIST_SPRITE,
+  POINTS_SPRITE,
+  VETERAN_SPRITE,
+  SIZE,
+  drawEngineerSpecialist,
+  drawGoldenAge,
+  drawGoldenAgeMark,
+  drawHurryMark,
+  drawIcon,
+  drawImproveMark,
+  drawImprovement,
+  drawJoinMark,
+  drawPoints,
+  drawVeteran,
+  drawPointsDrawn,
+  drawResearchMark,
+  drawTradeMark,
+  goldenAgeMark,
+  hurryMark,
+  icons,
+  improveMark,
+  improvementKinds,
+  improvementSpriteOf,
+  joinMark,
+  researchMark,
+  spriteOf,
+  tileSizes,
+  tradeMark,
+} from './icons';
+import { improvementLooks } from '@civ-clone/ui-map/lib/improvementLooks';
+import { yieldsCell } from './joinedCells';
+import {
+  orderMarks,
+  unitActionIcons,
+} from '@civ-clone/ui-assets/lib/unitActionIcon';
+import { City, Player } from '@civ-clone/ui-protocol/types';
+import { PlayerStat, playerStats } from '@civ-clone/ui-client/lib/playerStats';
+import { GameScope } from '@civ-clone/ui-platform/lib/registry';
+import { ShownLine } from '@civ-clone/ui-client/lib/shownLines';
+import { citySections } from '@civ-clone/ui-client/lib/citySections';
+import civilopediaKinds from '@civ-clone/ui-client/lib/civilopediaKinds';
+import { neighbourOrders } from '@civ-clone/ui-client/lib/unitActions';
+import { pluginArt } from '@civ-clone/ui-assets/lib/pluginArt';
+import progressBar from '@civ-clone/ui-component-progress-bar/ProgressBar';
+import statPill from '@civ-clone/ui-component-stat-pill/StatPill';
+import { t } from 'i18next';
+import tooltip from '@civ-clone/ui-component-tooltip/Tooltip';
+import { greatGeneralMark } from './marks';
+import { unitMarks } from '@civ-clone/ui-client/lib/unitMarks';
+import { unitActionKeys } from '@civ-clone/ui-client/lib/unitActionKeys';
+import { yieldKinds } from '@civ-clone/ui-assets/lib/yieldKinds';
+import { specialistKinds } from '@civ-clone/ui-client/lib/specialists';
+import { ENGINEER_SPECIALIST_ORDER, researchPrompt } from './research';
+import { unitActionPrompts } from '@civ-clone/ui-client/lib/unitActionPrompts';
+
+/** A city's great people, as the add-on sends them to the city's own player (`greatPeople`). */
+type CityGreatPeople = {
+  progresses: {
+    points: number;
+    threshold: number | null;
+    kinds: { kind: string; points: number }[];
+  }[];
+  perTurn: { kind: string; points: number }[];
+  joined?: {
+    kind: string;
+    count: number;
+    yields: { yield: string; value: number }[];
+    veterans?: boolean;
+  }[];
+};
+
+const greatPeopleOf = (city: City): CityGreatPeople | null => {
+  const greatPeople = (city as { greatPeople?: unknown }).greatPeople;
+
+  return typeof greatPeople === 'object' &&
+    greatPeople !== null &&
+    Array.isArray((greatPeople as CityGreatPeople).progresses) &&
+    Array.isArray((greatPeople as CityGreatPeople).perTurn)
+    ? (greatPeople as CityGreatPeople)
+    : null;
+};
+
+/** A player's golden age and meter, as the add-on sends them to that player alone (`goldenAge`). */
+type PlayerGoldenAge = {
+  active: boolean;
+  turnsLeft: number;
+  meter: { points: number; threshold: number | null };
+  fromGreatPeople: number;
+  fromMeter: number;
+};
+
+const goldenAgeOf = (player: Player): PlayerGoldenAge | null => {
+  const goldenAge = (player as { goldenAge?: unknown }).goldenAge;
+
+  return typeof goldenAge === 'object' &&
+    goldenAge !== null &&
+    typeof (goldenAge as PlayerGoldenAge).turnsLeft === 'number' &&
+    typeof (goldenAge as PlayerGoldenAge).meter === 'object'
+    ? (goldenAge as PlayerGoldenAge)
+    : null;
+};
+
+// The sun, at the size the top bar's icons are.
+const sun = (): HTMLElement => {
+  const element = document.createElement('span'),
+    canvas = drawGoldenAge();
+
+  element.className = 'yield-icon';
+  canvas.style.width = '100%';
+  canvas.style.height = '100%';
+  canvas.style.display = 'block';
+  canvas.style.imageRendering = 'pixelated';
+  element.style.width = `${SIZE}px`;
+  element.style.height = `${SIZE}px`;
+  element.append(canvas);
+
+  return element;
+};
+
+/**
+ * The golden age in the top bar: a sun, then, while one is on, the turns it has left, in the theme's good-news colour;
+ *  otherwise the happiness meter, as a bar, with how full it is. Its tooltip gives the figures, and how many golden
+ *  ages the player has had from great people and from the meter. Nothing for a player whose meter has nothing in it
+ *  and who has had none.
+ */
+export const goldenAgePill: PlayerStat['pill'] = ({ player }) => {
+  const goldenAge = goldenAgeOf(player);
+
+  if (goldenAge === null) {
+    return null;
+  }
+
+  const {
+    active,
+    turnsLeft,
+    meter: { points, threshold },
+    fromGreatPeople = 0,
+    fromMeter = 0,
+  } = goldenAge;
+
+  if (!active && points <= 0 && fromGreatPeople + fromMeter === 0) {
+    return null;
+  }
+
+  const number = (value: number): string => t('GoldenAge.number', { value }),
+    meterText =
+      threshold === null
+        ? number(points)
+        : t('GoldenAge.meterOf', { points, threshold }),
+    pill = statPill({
+      className: 'golden-age',
+      label: t('GoldenAge.title'),
+      value: active
+        ? t('GoldenAge.turnsLeft', { count: turnsLeft })
+        : threshold === null
+        ? number(points)
+        : t('GoldenAge.percent', {
+            value: Math.min(1, points / threshold),
+          }),
+      tone: active ? 'positive' : null,
+      before: [
+        sun(),
+        ...(active || threshold === null
+          ? []
+          : [
+              progressBar({
+                group: 'Gold',
+                stored: points,
+                capacity: threshold,
+                perTurn: 0,
+                label: t('GoldenAge.meter'),
+              }),
+            ]),
+      ],
+    });
+
+  return tooltip(
+    pill,
+    () => ({
+      title: t(active ? 'GoldenAge.on' : 'GoldenAge.title'),
+      rows: [
+        ...(active
+          ? ([
+              [
+                t('GoldenAge.left'),
+                t('GoldenAge.turnsLeft', { count: turnsLeft }),
+              ],
+            ] as [string, string][])
+          : []),
+        [t('GoldenAge.meter'), meterText],
+        [t('GoldenAge.fromGreatPeople'), number(fromGreatPeople)],
+        [t('GoldenAge.fromMeter'), number(fromMeter)],
+      ],
+    }),
+    { key: 'great-people-golden-age' }
+  );
+};
+
+/** A kind of great person's name, by its class name. */
+export const kindName = (kind: string): string =>
+  t(`${kind}.name`, { ns: 'unit', defaultValue: kind });
+
+// The packs whose art the icons are drawn for: every one, as they're drawn in code.
+const packs = ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart', 'civ1', 'civ2'];
+
+// A kind's name with its icon, and a link to its Civilopedia page. In art without the icon, the initial of its name's
+//  last word stands in ("S" for Great Scientist), as every kind's name starts the same.
+const kindCell = (kind: string) => [
+  {
+    text: kindName(kind),
+    picture: {
+      sprite: spriteOf(kind) ?? POINTS_SPRITE,
+      initial: Array.from(kindName(kind).split(' ').pop() ?? '')[0] ?? '?',
+    },
+    entry: { name: kind, kinds: ['greatPerson'] },
+  },
+];
+
+/**
+ * What the city screen's Great people section says of the great people who have joined `city`: a table of each kind,
+ *  how many and what they add. Nothing for a city none has joined.
+ */
+export const cityJoinedLines = (greatPeople: CityGreatPeople): ShownLine[] =>
+  (greatPeople.joined ?? []).length === 0
+    ? []
+    : [
+        {
+          kind: 'table',
+          label: t('GreatPeople.joined'),
+          columns: [
+            t('GreatPeople.joinedKind'),
+            t('GreatPeople.joinedCount'),
+            t('GreatPeople.joinedAdds'),
+          ],
+          rows: greatPeople.joined!.map(
+            ({ kind, count, yields, veterans = false }) => ({
+              cells: [kindCell(kind), count, yieldsCell(yields, veterans)],
+            })
+          ),
+        },
+      ];
+
+/**
+ * What the city screen's Great people section says of `city`: for each of its progresses (one for all kinds, in
+ *  Civilization IV's style), its points out of the threshold, then a table of the kinds with points in it and what each
+ *  earns a turn; then the great people who have joined it and what they add. Nothing for a city with no points and
+ *  none joined.
+ */
+export const cityGreatPeopleLines = (city: City): ShownLine[] | null => {
+  const greatPeople = greatPeopleOf(city);
+
+  if (
+    greatPeople === null ||
+    (greatPeople.progresses.length === 0 &&
+      (greatPeople.joined ?? []).length === 0)
+  ) {
+    return null;
+  }
+
+  const perTurn = (kind: string): number =>
+    greatPeople.perTurn.find((entry) => entry.kind === kind)?.points ?? 0;
+
+  return [
+    ...greatPeople.progresses.flatMap(
+      ({ points, threshold, kinds }): ShownLine[] => [
+        {
+          kind: 'fact',
+          label: t('GreatPeople.progress'),
+          value:
+            threshold === null
+              ? t('GreatPeople.points', { points })
+              : t('GreatPeople.pointsOf', { points, threshold }),
+          picture: { yield: 'GreatPersonPoints' },
+        },
+        {
+          kind: 'table',
+          label: t('GreatPeople.kinds'),
+          columns: [
+            t('GreatPeople.kind'),
+            t('GreatPeople.kindPoints'),
+            t('GreatPeople.perTurn'),
+          ],
+          rows: kinds.map(({ kind, points: kindPoints }) => ({
+            cells: [kindCell(kind), kindPoints, perTurn(kind)],
+          })),
+        },
+      ]
+    ),
+    ...cityJoinedLines(greatPeople),
+  ];
+};
+
+/** Each great improvement's look on the 3D map: a built-in landmark like what it adds to, as a Holy Site is a temple. */
+export const improvementLooksOf: {
+  [improvement: string]: {
+    like: 'Library' | 'Factory' | 'Marketplace' | 'Colosseum' | 'Barracks';
+    scale: number;
+  };
+} = {
+  Academy: { like: 'Library', scale: 0.8 },
+  Manufactory: { like: 'Factory', scale: 0.8 },
+  CustomsHouse: { like: 'Marketplace', scale: 0.8 },
+  Landmark: { like: 'Colosseum', scale: 0.8 },
+  Citadel: { like: 'Barracks', scale: 1 },
+};
+
+/**
+ * Great people's page part, in a game that has the add-on:
+ *  - the city screen has a section with the city's progress towards its next great person and each kind's points;
+ *  - their points are a yield with its icon, a star, which has no row of its own: the section shows them;
+ *  - each kind has its icon, a badge drawn in code, in every pack, for the section and the Civilopedia (a great person
+ *    on the map is drawn as the packs draw a unit they've no art for);
+ *  - the great people's own orders are on Shift+G, whichever the unit has: the Great Scientist's Research, its button
+ *    the unit with a flask over it, the Great Engineer's order to hurry a build, with a hammer, and the Great
+ *    Merchant's trade mission, with a coin, given to a rival's city beside it as a Caravan's trade route is;
+ *  - the city screen draws an Engineer specialist with its placeholder sprite (`ENGINEER_SPECIALIST_SPRITE`), after the
+ *    built-in kinds of specialist (`ENGINEER_SPECIALIST_ORDER`), so its number key comes after theirs;
+ *  - the Research order with nothing being researched opens the research choice first, then finishes the advance
+ *    chosen;
+ *  - great people have their own heading in the Civilopedia, after the units';
+ *  - a Great General has its banner by it on the map, and each of its player's units its aura reaches the banner's
+ *    outline (`greatGeneralMark`), on the 3D map's flags too;
+ *  - the top bar shows the golden age, a sun with the turns it has left, or the happiness meter as a bar
+ *    (`goldenAgePill`), after the treasury;
+ *  - starting a golden age is on Shift+A, its button the unit with a sun over it;
+ *  - joining a city is on Shift+J, its button the unit with a house over it, and building a great improvement is on
+ *    Shift+I, with a flag on a tile;
+ *  - the city screen's section shows the great people who have joined the city, and what they add;
+ *  - each great improvement has a placeholder on the map in every pack (`improvements/<its class name>`, the badge of
+ *    the kind that builds it), which its Civilopedia page shows too, and on the 3D map the look of a landmark
+ *    (`improvementLooksOf`): an Academy a library, a Manufactory a factory, a Customs House a marketplace, a Landmark
+ *    a colosseum and a Citadel barracks, each clearing its tile and taking it from a city's houses.
+ * Everything is registered through `scope`, so it goes when the game is left.
+ */
+export default (scope: GameScope): void => {
+  scope.register(yieldKinds, 'GreatPersonPoints', {
+    icon: POINTS_SPRITE,
+    order: 90,
+    row: false,
+    drawn: { version: 'great-people-1', draw: drawPointsDrawn },
+  });
+  scope.register(citySections, 'great-people', {
+    column: 'yields',
+    order: 70,
+    title: () => t('GreatPeople.title'),
+    lines: (city) => cityGreatPeopleLines(city),
+  });
+  scope.register(pluginArt, 'great-people-icons', {
+    packs,
+    sprites: {
+      [POINTS_SPRITE]: () => Promise.resolve(drawPoints()),
+      [VETERAN_SPRITE]: () => Promise.resolve(drawVeteran()),
+      [ENGINEER_SPECIALIST_SPRITE]: () =>
+        Promise.resolve(drawEngineerSpecialist()),
+      ...Object.fromEntries(
+        Object.keys(icons).map((kind) => [
+          spriteOf(kind)!,
+          () => Promise.resolve(drawIcon(kind)),
+        ])
+      ),
+    },
+  });
+  scope.register(specialistKinds, 'EngineerSpecialist', {
+    order: ENGINEER_SPECIALIST_ORDER,
+    icon: ENGINEER_SPECIALIST_SPRITE,
+  });
+  scope.register(unitActionKeys, 'CompleteResearch', { key: 'G' });
+  scope.register(unitActionPrompts, 'CompleteResearch', {
+    prompt: researchPrompt,
+  });
+  scope.register(orderMarks, 'great-people-research', {
+    ...researchMark,
+    drawn: { version: 'great-people-1', draw: drawResearchMark },
+  });
+  scope.register(unitActionIcons, 'CompleteResearch', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-research' },
+  ]);
+  scope.register(unitActionKeys, 'HurryBuild', { key: 'G' });
+  scope.register(orderMarks, 'great-people-hurry', {
+    ...hurryMark,
+    drawn: { version: 'great-people-1', draw: drawHurryMark },
+  });
+  scope.register(unitActionIcons, 'HurryBuild', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-hurry' },
+  ]);
+  scope.register(unitActionKeys, 'TradeMission', { key: 'G' });
+  scope.register(neighbourOrders, 'TradeMission', true);
+  scope.register(orderMarks, 'great-people-trade', {
+    ...tradeMark,
+    drawn: { version: 'great-people-1', draw: drawTradeMark },
+  });
+  scope.register(unitActionIcons, 'TradeMission', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-trade' },
+  ]);
+  scope.register(playerStats, 'great-people-golden-age', {
+    order: 47,
+    pill: goldenAgePill,
+  });
+  scope.register(unitActionKeys, 'StartGoldenAge', { key: 'A' });
+  scope.register(orderMarks, 'great-people-golden-age', {
+    ...goldenAgeMark,
+    drawn: { version: 'great-people-1', draw: drawGoldenAgeMark },
+  });
+  scope.register(unitActionIcons, 'StartGoldenAge', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-golden-age' },
+  ]);
+  scope.register(unitActionKeys, 'JoinAsGreatPerson', { key: 'J' });
+  scope.register(orderMarks, 'great-people-join', {
+    ...joinMark,
+    drawn: { version: 'great-people-1', draw: drawJoinMark },
+  });
+  scope.register(unitActionIcons, 'JoinAsGreatPerson', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-join' },
+  ]);
+  scope.register(unitActionKeys, 'BuildGreatImprovement', { key: 'I' });
+  scope.register(orderMarks, 'great-people-improve', {
+    ...improveMark,
+    drawn: { version: 'great-people-1', draw: drawImproveMark },
+  });
+  scope.register(unitActionIcons, 'BuildGreatImprovement', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-improve' },
+  ]);
+  Object.entries(tileSizes).forEach(([pack, [width, height]]) =>
+    scope.register(pluginArt, `great-people-improvements-${pack}`, {
+      packs: [pack],
+      sprites: Object.fromEntries(
+        Object.keys(improvementKinds).map((improvement) => [
+          improvementSpriteOf(improvement),
+          () => Promise.resolve(drawImprovement(improvement, width, height)),
+        ])
+      ),
+    })
+  );
+  Object.entries(improvementLooksOf).forEach(([improvement, look]) =>
+    scope.register(improvementLooks, improvement, {
+      ...look,
+      clears: true,
+      takes: true,
+    })
+  );
+  scope.register(unitMarks, 'great-people-general', {
+    order: 30,
+    reads: ['greatGeneralAura'],
+    mark: greatGeneralMark,
+  });
+  scope.register(civilopediaKinds, 'greatPerson', {
+    order: 52,
+    name: kindName,
+  });
+};
