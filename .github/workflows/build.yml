@@ -16,6 +16,16 @@ jobs:
           node-version: 22
       # No lock file, so this tests what a host resolves, under pnpm's own checks. No rule set's packages are installed
       #  here, as theirs come from GitHub: what needs them is built and tested in web-renderer, below.
+      # pnpm already waits a day before installing a new release (1440 minutes is its default, written here to be
+      #  plain): this file's job is to exempt our own (@civ-clone), which are often only minutes old. Without it, a
+      #  package asked for by name is let through and the packages that depend on it keep the release before, so there
+      #  are two copies of it. The file is gitignored, so each job writes it.
+      - run: |
+          cat > pnpm-workspace.yaml <<'YAML'
+          minimumReleaseAge: 1440
+          minimumReleaseAgeExclude:
+            - '@civ-clone/*'
+          YAML
       - run: pnpm install --no-frozen-lockfile --ignore-scripts
       - run: npm run prettier:check
       - run: npm run ts:compile -- --force
@@ -44,8 +54,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # The plugin's own, for the engine packages `main` hasn't got yet (`integration/install.js`).
-      - run: pnpm install --no-frozen-lockfile --ignore-scripts --ignore-workspace
+      # As in the build job: only our own packages skip pnpm's one-day wait.
+      - run: |
+          cat > pnpm-workspace.yaml <<'YAML'
+          minimumReleaseAge: 1440
+          minimumReleaseAgeExclude:
+            - '@civ-clone/*'
+          YAML
+      # The plugin's own, for the engine packages `main` hasn't got yet (`integration/install.js`). Not
+      #  `--ignore-workspace`, which would skip the file above; web-renderer's install below finds its own.
+      - run: pnpm install --no-frozen-lockfile --ignore-scripts
       - run: pnpm install --frozen-lockfile --ignore-scripts
         working-directory: web-renderer
       - run: npm run build:in-renderer -- web-renderer

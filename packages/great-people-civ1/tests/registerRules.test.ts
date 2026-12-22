@@ -40,6 +40,9 @@ import TileImprovementRegistry from '@civ-clone/core-tile-improvement/TileImprov
 import Yield from '@civ-clone/core-yield/Yield';
 import celebrationYield from '@civ-clone/civ1-city-happiness/Rules/City/celebration-yield';
 import { expect } from 'chai';
+import { register as registerGreatPeople } from '@civ-clone/great-people/registerRules';
+import { checkForGreatPerson } from '@civ-clone/core-great-person/greatPeople';
+import { greatPersonProgress } from '@civ-clone/core-great-person/GreatPersonProgress';
 import { Citadel } from '@civ-clone/base-great-improvement/Improvements';
 import CitadelEffect from '@civ-clone/base-great-improvement/Rules/CitadelEffect';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -111,6 +114,28 @@ describe('great-people-civ1', (): void => {
       // Two from the Pyramids and one from its size, as it makes more shields than trade.
       [GreatEngineerPoints.name]: 3,
     });
+  });
+});
+
+describe('great-people-civ1: names', (): void => {
+  it("should name each great person born of a city's points, the next of its kind's names", async (): Promise<void> => {
+    const { city, game } = await setUp((game: Game): void => {
+        registerGreatPeople(game);
+        register(game);
+      }),
+      bear = () => {
+        game
+          .extension(greatPersonProgress)
+          .forCity(city)
+          .setPoints('GreatScientist', 1000);
+
+        return checkForGreatPerson(city, game);
+      },
+      first = bear();
+
+    expect(first).to.be.instanceOf(GreatScientist);
+    expect(first!.name()).to.equal('Euclid');
+    expect(bear()!.name()).to.equal('Hypatia');
   });
 });
 

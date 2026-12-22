@@ -126,6 +126,16 @@ const check = (what, holds, detail = '') => {
         JSON.stringify([game.error, game.stalled, game.errors, game.failed])
       )
     );
+    ticked.forEach(({ seed, scenario, born = [] }) => {
+      const names = born.map(({ name }) => name);
+
+      check(
+        `${set} seed ${seed} ${scenario}: each great person born has a name of its own, none twice`,
+        names.every((name) => typeof name === 'string' && name !== '') &&
+          new Set(names).size === names.length,
+        JSON.stringify(names)
+      );
+    });
     plain.forEach(({ seed, mentionsInSave, born }) =>
       check(
         `${set} seed ${seed}: a game without it has none of it, and its save doesn't mention it`,
