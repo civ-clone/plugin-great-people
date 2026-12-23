@@ -53,8 +53,6 @@ i18next.addResources('en', 'yield', {
 i18next.addResources('en', 'default', {
   'GreatPeople.title': 'Great people',
   'GreatPeople.progress': 'Next great person',
-  'GreatPeople.points': '{{points, number}}',
-  'GreatPeople.pointsOf': '{{points, number}} / {{threshold, number}}',
   'GreatPeople.kinds': 'Points of each kind of great person',
   'GreatPeople.kind': 'Kind',
   'GreatPeople.kindPoints': 'Points',

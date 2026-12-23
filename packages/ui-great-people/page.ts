@@ -262,9 +262,9 @@ export const cityJoinedLines = (greatPeople: CityGreatPeople): ShownLine[] =>
 
 /**
  * What the city screen's Great people section says of `city`: for each of its progresses (one for all kinds, in
- *  Civilization IV's style), its points out of the threshold, then a table of the kinds with points in it and what each
- *  earns a turn; then the great people who have joined it and what they add. Nothing for a city with no points and
- *  none joined.
+ *  Civilization IV's style), a meter of its points towards the threshold, as the food and production meters are, then
+ *  a table of the kinds with points in it and what each earns a turn; then the great people who have joined it and
+ *  what they add. Nothing for a city with no points and none joined.
  */
 export const cityGreatPeopleLines = (city: City): ShownLine[] | null => {
   const greatPeople = greatPeopleOf(city);
@@ -278,19 +278,22 @@ export const cityGreatPeopleLines = (city: City): ShownLine[] | null => {
   }
 
   const perTurn = (kind: string): number =>
-    greatPeople.perTurn.find((entry) => entry.kind === kind)?.points ?? 0;
+      greatPeople.perTurn.find((entry) => entry.kind === kind)?.points ?? 0,
+    // What a progress banked at the start of the last turn: its own kinds' points, which in Civilization IV's style
+    //  are every kind's.
+    progressPerTurn = (kinds: { kind: string }[]): number =>
+      kinds.reduce((total, { kind }) => total + perTurn(kind), 0);
 
   return [
     ...greatPeople.progresses.flatMap(
       ({ points, threshold, kinds }): ShownLine[] => [
         {
-          kind: 'fact',
+          kind: 'progress',
           label: t('GreatPeople.progress'),
-          value:
-            threshold === null
-              ? t('GreatPeople.points', { points })
-              : t('GreatPeople.pointsOf', { points, threshold }),
-          picture: { yield: 'GreatPersonPoints' },
+          yield: 'GreatPersonPoints',
+          stored: points,
+          capacity: threshold,
+          perTurn: progressPerTurn(kinds),
         },
         {
           kind: 'table',
