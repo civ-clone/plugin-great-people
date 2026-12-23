@@ -388,8 +388,9 @@ export default (scope: GameScope): void => {
     womanIcon: ENGINEER_SPECIALIST_WOMAN_SPRITE,
     face: ENGINEER_SPECIALIST_FACE,
   });
-  // The Engineer specialist among a city's citizens: a man and a woman with a pickaxe and a hard hat, in the pixel-art
-  //  packs' style and in Civilization's; and in Civilization II's, its faces in each era's dress, and small.
+  // The Engineer specialist among a city's citizens: a man and a woman in a hard hat and an orange boiler suit, with a
+  //  spanner in hand, in the pixel-art packs' style and in Civilization's; and in Civilization II's, its faces in each
+  //  era's dress, and small.
   scope.register(pluginArt, 'great-people-engineer', {
     packs: ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart'],
     sprites: {
