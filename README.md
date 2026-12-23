@@ -111,11 +111,12 @@ while a city builds a Wonder, as long as the city makes more shields for it, isn
 and turns them back otherwise.
 
 The city screen draws an Engineer among the citizens, after the built-in kinds of specialist (web-renderer's
-`specialistKinds`, at 40), so its number key comes after theirs: a man or a woman in a hard hat. In the pixel-art
-packs' style and in Civilization's they're `city/people_engineer` and `city/people_engineer_f`, the size of the other
-citizens, in an orange boiler suit with a spanner in hand; in Civilization II's they're its own faces, `engineer-male`
-and `engineer-female`, in each era's dress and small. The pictures are
-our own, drawn for the add-on.
+`specialistKinds`, at 40), so its number key comes after theirs, dressed in orange. In the pixel-art packs' style and
+in Civilization's they're `city/people_engineer` and `city/people_engineer_f`, the size of the other citizens: a man or
+a woman in an orange boiler suit and a yellow hard hat, with a spanner in hand. In Civilization II's they're painted
+portraits, `engineer-male` and `engineer-female`, in each era's headgear with orange dress, and small ones in a hard
+hat. The pixel-art and Civilization pictures are our own, drawn for the add-on; the Civilization II portraits are
+fitted from pictures generated for it.
 
 Great people can't be bribed and are never given a home city once the sets' copies of base-unit-action-bribe-unit and
 base-unit-action-rules give `Unbribable` and `NoHomeCity`, which the add-on finds for itself; until then they can be
