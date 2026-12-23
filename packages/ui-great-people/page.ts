@@ -1,3 +1,4 @@
+/// <reference path="./images.d.ts" />
 import {
   POINTS_SPRITE,
   VETERAN_SPRITE,
@@ -384,7 +385,7 @@ export default (scope: GameScope): void => {
     womanIcon: ENGINEER_SPECIALIST_WOMAN_SPRITE,
     face: ENGINEER_SPECIALIST_FACE,
   });
-  // The Engineer specialist among a city's citizens: a man and a woman in a pickaxe and hard hat, in the pixel-art
+  // The Engineer specialist among a city's citizens: a man and a woman with a pickaxe and a hard hat, in the pixel-art
   //  packs' style and in Civilization's; and in Civilization II's, its faces in each era's dress, and small.
   scope.register(pluginArt, 'great-people-engineer', {
     packs: ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart'],
@@ -402,6 +403,8 @@ export default (scope: GameScope): void => {
   });
   scope.register(pluginArt, 'great-people-engineer-civ2', {
     packs: ['civ2'],
+    // Its small faces also stand for the interface's sprites, as Civilization II's own specialists' do, where a screen
+    //  draws a city's citizens without its era (the Top Cities report).
     sprites: Object.fromEntries(
       (
         [
@@ -418,6 +421,12 @@ export default (scope: GameScope): void => {
       ).flatMap(([era, man, woman]) => [
         [`people/${era}/${ENGINEER_SPECIALIST_FACE.male}`, man],
         [`people/${era}/${ENGINEER_SPECIALIST_FACE.female}`, woman],
+        ...(era === 'small'
+          ? [
+              [ENGINEER_SPECIALIST_SPRITE, man],
+              [ENGINEER_SPECIALIST_WOMAN_SPRITE, woman],
+            ]
+          : []),
       ])
     ),
   });
