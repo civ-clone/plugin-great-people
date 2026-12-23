@@ -1,9 +1,7 @@
 import {
-  ENGINEER_SPECIALIST_SPRITE,
   POINTS_SPRITE,
   VETERAN_SPRITE,
   SIZE,
-  drawEngineerSpecialist,
   drawGoldenAge,
   drawGoldenAgeMark,
   drawHurryMark,
@@ -34,6 +32,20 @@ import {
   orderMarks,
   unitActionIcons,
 } from '@civ-clone/ui-assets/lib/unitActionIcon';
+import engineer from './art/people_engineer.png';
+import engineerWoman from './art/people_engineer_f.png';
+import civ1Engineer from './art/civ1/people_engineer.png';
+import civ1EngineerWoman from './art/civ1/people_engineer_f.png';
+import civ2AncientEngineer from './art/civ2/people/ancient/engineer-male.png';
+import civ2AncientEngineerWoman from './art/civ2/people/ancient/engineer-female.png';
+import civ2RenaissanceEngineer from './art/civ2/people/renaissance/engineer-male.png';
+import civ2RenaissanceEngineerWoman from './art/civ2/people/renaissance/engineer-female.png';
+import civ2IndustrialEngineer from './art/civ2/people/industrial/engineer-male.png';
+import civ2IndustrialEngineerWoman from './art/civ2/people/industrial/engineer-female.png';
+import civ2ModernEngineer from './art/civ2/people/modern/engineer-male.png';
+import civ2ModernEngineerWoman from './art/civ2/people/modern/engineer-female.png';
+import civ2SmallEngineer from './art/civ2/people/small/engineer-male.png';
+import civ2SmallEngineerWoman from './art/civ2/people/small/engineer-female.png';
 import { City, Player } from '@civ-clone/ui-protocol/types';
 import { PlayerStat, playerStats } from '@civ-clone/ui-client/lib/playerStats';
 import { GameScope } from '@civ-clone/ui-platform/lib/registry';
@@ -51,7 +63,13 @@ import { unitMarks } from '@civ-clone/ui-client/lib/unitMarks';
 import { unitActionKeys } from '@civ-clone/ui-client/lib/unitActionKeys';
 import { yieldKinds } from '@civ-clone/ui-assets/lib/yieldKinds';
 import { specialistKinds } from '@civ-clone/ui-client/lib/specialists';
-import { ENGINEER_SPECIALIST_ORDER, researchPrompt } from './research';
+import {
+  ENGINEER_SPECIALIST_FACE,
+  ENGINEER_SPECIALIST_ORDER,
+  ENGINEER_SPECIALIST_SPRITE,
+  ENGINEER_SPECIALIST_WOMAN_SPRITE,
+  researchPrompt,
+} from './research';
 import { unitActionPrompts } from '@civ-clone/ui-client/lib/unitActionPrompts';
 
 /** A city's great people, as the add-on sends them to the city's own player (`greatPeople`). */
@@ -314,8 +332,9 @@ export const improvementLooksOf: {
  *  - the great people's own orders are on Shift+G, whichever the unit has: the Great Scientist's Research, its button
  *    the unit with a flask over it, the Great Engineer's order to hurry a build, with a hammer, and the Great
  *    Merchant's trade mission, with a coin, given to a rival's city beside it as a Caravan's trade route is;
- *  - the city screen draws an Engineer specialist with its placeholder sprite (`ENGINEER_SPECIALIST_SPRITE`), after the
- *    built-in kinds of specialist (`ENGINEER_SPECIALIST_ORDER`), so its number key comes after theirs;
+ *  - the city screen draws an Engineer specialist among the citizens, a man or a woman, in every pack: the pixel-art
+ *    packs' and Civilization's own `city/people_engineer`, and in Civilization II its own faces in each era's dress,
+ *    after the built-in kinds of specialist (`ENGINEER_SPECIALIST_ORDER`), so its number key comes after theirs;
  *  - the Research order with nothing being researched opens the research choice first, then finishes the advance
  *    chosen;
  *  - great people have their own heading in the Civilopedia, after the units';
@@ -351,8 +370,6 @@ export default (scope: GameScope): void => {
     sprites: {
       [POINTS_SPRITE]: () => Promise.resolve(drawPoints()),
       [VETERAN_SPRITE]: () => Promise.resolve(drawVeteran()),
-      [ENGINEER_SPECIALIST_SPRITE]: () =>
-        Promise.resolve(drawEngineerSpecialist()),
       ...Object.fromEntries(
         Object.keys(icons).map((kind) => [
           spriteOf(kind)!,
@@ -364,6 +381,45 @@ export default (scope: GameScope): void => {
   scope.register(specialistKinds, 'EngineerSpecialist', {
     order: ENGINEER_SPECIALIST_ORDER,
     icon: ENGINEER_SPECIALIST_SPRITE,
+    womanIcon: ENGINEER_SPECIALIST_WOMAN_SPRITE,
+    face: ENGINEER_SPECIALIST_FACE,
+  });
+  // The Engineer specialist among a city's citizens: a man and a woman in a pickaxe and hard hat, in the pixel-art
+  //  packs' style and in Civilization's; and in Civilization II's, its faces in each era's dress, and small.
+  scope.register(pluginArt, 'great-people-engineer', {
+    packs: ['civ1-pixelart', 'hex-pixelart', 'iso-pixelart'],
+    sprites: {
+      [ENGINEER_SPECIALIST_SPRITE]: engineer,
+      [ENGINEER_SPECIALIST_WOMAN_SPRITE]: engineerWoman,
+    },
+  });
+  scope.register(pluginArt, 'great-people-engineer-civ1', {
+    packs: ['civ1'],
+    sprites: {
+      [ENGINEER_SPECIALIST_SPRITE]: civ1Engineer,
+      [ENGINEER_SPECIALIST_WOMAN_SPRITE]: civ1EngineerWoman,
+    },
+  });
+  scope.register(pluginArt, 'great-people-engineer-civ2', {
+    packs: ['civ2'],
+    sprites: Object.fromEntries(
+      (
+        [
+          ['ancient', civ2AncientEngineer, civ2AncientEngineerWoman],
+          [
+            'renaissance',
+            civ2RenaissanceEngineer,
+            civ2RenaissanceEngineerWoman,
+          ],
+          ['industrial', civ2IndustrialEngineer, civ2IndustrialEngineerWoman],
+          ['modern', civ2ModernEngineer, civ2ModernEngineerWoman],
+          ['small', civ2SmallEngineer, civ2SmallEngineerWoman],
+        ] as [string, string, string][]
+      ).flatMap(([era, man, woman]) => [
+        [`people/${era}/${ENGINEER_SPECIALIST_FACE.male}`, man],
+        [`people/${era}/${ENGINEER_SPECIALIST_FACE.female}`, woman],
+      ])
+    ),
   });
   scope.register(unitActionKeys, 'CompleteResearch', { key: 'G' });
   scope.register(unitActionPrompts, 'CompleteResearch', {

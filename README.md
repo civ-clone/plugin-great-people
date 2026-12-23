@@ -110,9 +110,11 @@ specialists, so a citizen taken off a tile is still an Entertainer, and cycling 
 while a city builds a Wonder, as long as the city makes more shields for it, isn't short of food and isn't in disorder,
 and turns them back otherwise.
 
-The city screen draws an Engineer with its own icon, after the built-in kinds of specialist (web-renderer's
-`specialistKinds`, at 40), so its number key comes after theirs. The icon is a placeholder for now, the Great Engineer's
-badge, in the sprite `great-people/engineer-specialist`, where the art will go.
+The city screen draws an Engineer among the citizens, after the built-in kinds of specialist (web-renderer's
+`specialistKinds`, at 40), so its number key comes after theirs: a man or a woman with a pickaxe and a hard hat, as
+`city/people_engineer` and `city/people_engineer_f` in the pixel-art packs' style and in Civilization's, and in
+Civilization II's its own faces, `engineer-male` and `engineer-female`, in each era's dress and small. The pictures are
+our own, drawn for the add-on.
 
 Great people can't be bribed and are never given a home city once the sets' copies of base-unit-action-bribe-unit and
 base-unit-action-rules give `Unbribable` and `NoHomeCity`, which the add-on finds for itself; until then they can be
