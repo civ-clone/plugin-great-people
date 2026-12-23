@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/ui-great-people",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "What civ-clone's renderer shows of great people: a section of the city screen with the city's progress towards its next great person and the points of each kind it earns, a notice when one is born, the Research order on Shift+G, the order to start a golden age on Shift+A, joining a city on Shift+J and building a great improvement on Shift+I, with their icons, the great people who have joined a city and what they add, the great tile improvements on the 2D and 3D maps, the golden age and its meter in the top bar with notices when one starts and ends, and the Civilopedia's pages.",
   "repository": "git@github.com:civ-clone/plugin-great-people.git",
   "author": "dom111 <dom111@users.noreply.github.com>",
