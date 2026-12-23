@@ -369,17 +369,6 @@ export const drawTradeMark = (context: CanvasRenderingContext2D): void => {
   context.restore();
 };
 
-/**
- * The Engineer specialist's sprite: a placeholder, the Great Engineer's hammer on its badge, until there is art for
- *  it. The city screen draws an Engineer with it (`specialistKinds`, after the built-in kinds); the art goes in this
- *  sprite when there is some.
- */
-export const ENGINEER_SPECIALIST_SPRITE = 'great-people/engineer-specialist';
-
-/** The Engineer specialist's placeholder icon. */
-export const drawEngineerSpecialist = (): HTMLCanvasElement =>
-  drawIcon('GreatEngineer');
-
 /** The great tile improvements, by class name, each with the kind of great person who builds it, whose icon it has. */
 export const improvementKinds: { [improvement: string]: string } = {
   Academy: 'GreatScientist',
