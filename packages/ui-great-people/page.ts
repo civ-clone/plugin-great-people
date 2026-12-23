@@ -279,12 +279,10 @@ export const cityGreatPeopleLines = (city: City): ShownLine[] | null => {
 
   const perTurn = (kind: string): number =>
       greatPeople.perTurn.find((entry) => entry.kind === kind)?.points ?? 0,
-    // What a progress gains a turn: every kind's points, where there's one progress for all of them (Civilization IV's
-    //  style), or else its own kinds'.
+    // What a progress banked at the start of the last turn: its own kinds' points, which in Civilization IV's style
+    //  are every kind's.
     progressPerTurn = (kinds: { kind: string }[]): number =>
-      greatPeople.progresses.length === 1
-        ? greatPeople.perTurn.reduce((total, { points }) => total + points, 0)
-        : kinds.reduce((total, { kind }) => total + perTurn(kind), 0);
+      kinds.reduce((total, { kind }) => total + perTurn(kind), 0);
 
   return [
     ...greatPeople.progresses.flatMap(
