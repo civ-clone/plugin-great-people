@@ -22,7 +22,7 @@ export type CityJoinedGreatPeople = {
   kind: string;
   /** How many have joined. */
   count: number;
-  /** What they add together, each yield by its class name, before the city's buildings multiply it. */
+  /** What they add together, each yield by its group's class name (`Gold`), before the city's buildings multiply it. */
   yields: {
     yield: string;
     value: number;
