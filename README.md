@@ -118,6 +118,11 @@ portraits, `engineer-male` and `engineer-female`, in each era's headgear with or
 hat. The pixel-art and Civilization pictures are our own, drawn for the add-on; the Civilization II portraits are
 fitted from pictures generated for it.
 
+Each kind of great person has its own picture as a unit, `units/greatscientist`, `units/greatengineer`,
+`units/greatmerchant`, `units/greatartist` and `units/greatgeneral`, in each pixel-art pack, Civilization's and
+Civilization II's: a scholar with a flask, a builder with a hammer, a merchant with a purse, an artist with a lyre or
+palette and a general with a banner and sword. They're our own, drawn for the add-on in the style of each pack's units.
+
 Great people can't be bribed and are never given a home city once the sets' copies of base-unit-action-bribe-unit and
 base-unit-action-rules give `Unbribable` and `NoHomeCity`, which the add-on finds for itself; until then they can be
 bribed, at no cost, and given a home city.

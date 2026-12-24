@@ -28,6 +28,7 @@ import {
   tradeMark,
 } from './icons';
 import { improvementLooks } from '@civ-clone/ui-map/lib/improvementLooks';
+import { civ2UnitAnchors, unitArt } from './unitArt';
 import { yieldsCell } from './joinedCells';
 import {
   orderMarks,
@@ -382,6 +383,14 @@ export default (scope: GameScope): void => {
       ),
     },
   });
+  // Great people as units, in each pack.
+  Object.entries(unitArt).forEach(([pack, sprites]) =>
+    scope.register(pluginArt, `great-people-units-${pack}`, {
+      packs: [pack],
+      sprites,
+      ...(pack === 'civ2' ? { anchors: civ2UnitAnchors } : {}),
+    })
+  );
   scope.register(specialistKinds, 'EngineerSpecialist', {
     order: ENGINEER_SPECIALIST_ORDER,
     icon: ENGINEER_SPECIALIST_SPRITE,
