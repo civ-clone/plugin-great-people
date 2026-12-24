@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/great-people",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Great people for any civ-clone game, ticked in New Game's Rules section: cities earn great person points from their specialists, their Wonders and their size, and a city whose points reach the threshold has a great person born in it. A Great Scientist finishes the advance being researched, a Great Engineer hurries a build, a Great Merchant goes on a trade mission to a rival at peace, and great people start golden ages. Great Generals come from battles won against the odds, and their aura strengthens the units near them. Cities can have Engineers, a specialist that makes shields.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-great-people.git",

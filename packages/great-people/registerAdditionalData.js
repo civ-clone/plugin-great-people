@@ -21,6 +21,16 @@ const Unit_1 = __importDefault(require("@civ-clone/core-unit/Unit"));
 const Yield_1 = __importDefault(require("@civ-clone/core-yield/Yield"));
 const greatGenerals_1 = require("@civ-clone/base-great-general/greatGenerals");
 const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
+// The name the page knows a yield by: its group's class name, the class straight under `Yield` (`Gold`), not the name
+//  it is saved under, which differs for some (`GoldYield`).
+const yieldNameOf = (value) => {
+    let group = value.constructor;
+    while (Object.getPrototypeOf(group) !== Yield_1.default &&
+        Object.getPrototypeOf(group) !== Function.prototype) {
+        group = Object.getPrototypeOf(group);
+    }
+    return group.name;
+};
 const tenths = (value) => Math.round(value * 10) / 10, byMost = (entries) => entries
     .filter(({ points }) => points > 0)
     .sort((a, b) => b.points - a.points || (a.kind < b.kind ? -1 : 1));
@@ -41,7 +51,7 @@ const cityJoinedGreatPeople = (city, game = defaultGame_1.defaultGame) => {
             kind,
             count,
             yields: yields.map((joinedYield) => ({
-                yield: (0, DataObject_1.typeNameOf)(joinedYield.constructor),
+                yield: yieldNameOf(joinedYield),
                 value: tenths(joinedYield.value()),
             })),
             veterans: Kind !== null &&

@@ -43,7 +43,7 @@ export type CityJoinedGreatPeople = {
   kind: string;
   /** How many have joined. */
   count: number;
-  /** What they add together, each yield by its class name, before the city's buildings multiply it. */
+  /** What they add together, each yield by its group's class name (`Gold`), before the city's buildings multiply it. */
   yields: { yield: string; value: number }[];
   /** Whether they make the units built there veterans instead: Great Generals do. */
   veterans: boolean;
@@ -56,6 +56,21 @@ export type CityGreatPeople = {
   joined: CityJoinedGreatPeople[];
   /** What it banked at its last turn's start, by the kind's class name, the most first: none in civil disorder. */
   perTurn: { kind: string; points: number }[];
+};
+
+// The name the page knows a yield by: its group's class name, the class straight under `Yield` (`Gold`), not the name
+//  it is saved under, which differs for some (`GoldYield`).
+const yieldNameOf = (value: Yield): string => {
+  let group: Function = value.constructor;
+
+  while (
+    Object.getPrototypeOf(group) !== Yield &&
+    Object.getPrototypeOf(group) !== Function.prototype
+  ) {
+    group = Object.getPrototypeOf(group);
+  }
+
+  return group.name;
 };
 
 const tenths = (value: number): number => Math.round(value * 10) / 10,
@@ -94,7 +109,7 @@ export const cityJoinedGreatPeople = (
         kind,
         count,
         yields: yields.map((joinedYield: Yield) => ({
-          yield: typeNameOf(joinedYield.constructor as typeof Yield),
+          yield: yieldNameOf(joinedYield),
           value: tenths(joinedYield.value()),
         })),
         veterans:
