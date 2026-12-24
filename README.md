@@ -82,7 +82,8 @@ stays, of each kind as it was. A great person has no home city, so it costs its 
 Each great person is named after a real person when born, Great Generals too: the next of its kind's names
 (`greatPersonNames`) not yet given in the game, by every player, so no two share a name. Once a kind's names are all
 given, the next is known only by its kind. The name is the unit's own (core-unit's `setName`), so it is saved, and a
-player can rename it.
+player can rename it. A great person keeps its historical name when it changes hands, captured or bribed, as any
+unit loses the name its owner typed; one renamed to another of its kind's names keeps that too.
 
 A Great Scientist's Research order (Shift+G) is offered whether or not anything is being researched: with nothing, it
 opens the research choice first, and finishes the advance chosen. A computer player's Great Scientist does its Research

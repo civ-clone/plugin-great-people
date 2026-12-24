@@ -8,12 +8,16 @@ import {
   greatPersonNames,
   greatPersonNamesFor,
 } from '../names';
+import Unit from '@civ-clone/core-unit/Unit';
 import { GREAT_PERSON_BORN, register } from '../registerRules';
 import City from '@civ-clone/core-city/City';
 import Game from '@civ-clone/core-game/Game';
 import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
 import GreatPersonBorn from '@civ-clone/core-great-person/Rules/GreatPersonBorn';
 import Player from '@civ-clone/core-player/Player';
+import Effect from '@civ-clone/core-rule/Effect';
+import Normal from '@civ-clone/core-rule/Priorities/Normal';
+import Transferred from '@civ-clone/core-unit/Rules/Transferred';
 import { expect } from 'chai';
 import { greatPersonKinds } from '@civ-clone/core-great-person/GreatPersonKinds';
 import { greatPeopleBorn } from '@civ-clone/core-great-person/GreatPeopleBorn';
@@ -124,5 +128,41 @@ describe('names', (): void => {
     game.rules.process(GreatPersonBorn, scientist, city);
 
     expect(scientist.name()).to.equal('Ada');
+  });
+
+  it("should keep a great person's name when it changes hands, but not one its old owner gave it", async (): Promise<void> => {
+    const { city, game, player } = await setUp(register),
+      rival = new Player(game.rules),
+      scientist = bear(game, GreatScientist, player, city),
+      renamed = bear(game, GreatScientist, player, city),
+      warrior = new Unit(null, player, city.tile(), game.rules);
+
+    renamed.setName('Bob');
+    warrior.setName('Euclid');
+
+    [scientist, renamed, warrior].forEach((unit) => unit.transfer(rival));
+
+    expect(scientist.name()).to.equal('Euclid');
+    expect(renamed.name()).to.null;
+    expect(warrior.name()).to.null;
+  });
+
+  it('should give a great person its name back before the sets tell of the transfer', async (): Promise<void> => {
+    const { city, game, player } = await setUp(register),
+      rival = new Player(game.rules),
+      scientist = bear(game, GreatScientist, player, city),
+      told: (string | null)[] = [];
+
+    // As the sets' own rules are, which tell the engine's listeners of the transfer.
+    game.rules.register(
+      new Transferred(
+        new Normal(),
+        new Effect((unit: Unit): number => told.push(unit.name()))
+      )
+    );
+
+    scientist.transfer(rival);
+
+    expect(told).to.eql(['Euclid']);
   });
 });

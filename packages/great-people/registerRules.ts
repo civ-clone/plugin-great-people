@@ -31,13 +31,14 @@ import Player from '@civ-clone/core-player/Player';
 import Rule from '@civ-clone/core-rule/Rule';
 import Tile from '@civ-clone/core-world/Tile';
 import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
+import Transferred from '@civ-clone/core-unit/Rules/Transferred';
 import Unit from '@civ-clone/core-unit/Unit';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { goldenAgeRules } from '@civ-clone/base-unit-action-great-person/goldenAge';
 import { hurryRules } from '@civ-clone/base-unit-action-great-person/hurry';
 import { tradeMissionRules } from '@civ-clone/base-unit-action-great-person/trade';
 import { greatPersonTraitsOf, registerGenerals } from './generals';
-import { nameGreatPerson } from './names';
+import { keepGreatPersonName, nameGreatPerson } from './names';
 import { greatPersonUnitRules } from '@civ-clone/base-unit-action-great-person/unitRules';
 import { registerGoldenAges } from '@civ-clone/base-golden-age/goldenAge';
 import { registerGreatPeople } from '@civ-clone/core-great-person/greatPeople';
@@ -120,7 +121,8 @@ export const vetoRules = (
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
  *  off again); computer players do either with great people that have nothing better to do. Each great person is
- *  given a real person's name when born (`nameGreatPerson`). The engine's listeners are told of each birth
+ *  given a real person's name when born (`nameGreatPerson`), which it keeps when it changes hands
+ *  (`keepGreatPersonName`). The engine's listeners are told of each birth
  *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
  *  each joining and great improvement built.
  *
@@ -202,6 +204,19 @@ export const register = (game: Game): void => {
       new High(),
       new Effect((greatPerson: GreatPerson): void =>
         nameGreatPerson(greatPerson, game)
+      )
+    ),
+    new Transferred(
+      'great-people:great-person/transferred/name',
+      // Before the sets' own rules, which tell the engine's listeners of the transfer.
+      new High(),
+      new Effect(
+        (
+          unit: Unit,
+          _to: Player,
+          _from: Player,
+          previousName?: string | null
+        ): void => keepGreatPersonName(unit, previousName)
       )
     ),
     new GreatPersonBorn(

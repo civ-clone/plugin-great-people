@@ -11,6 +11,7 @@ import GreatPeopleBorn, {
 } from '@civ-clone/core-great-person/GreatPeopleBorn';
 import { greatPersonKinds } from '@civ-clone/core-great-person/GreatPersonKinds';
 import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
+import Unit from '@civ-clone/core-unit/Unit';
 import { typeNameOf } from '@civ-clone/core-data-object/DataObject';
 
 /** The longest name a unit is given, as long as a player may give one. */
@@ -192,5 +193,25 @@ export const nameGreatPerson = (
 
   if (name !== undefined) {
     greatPerson.setName(name);
+  }
+};
+
+/**
+ * Gives `unit` back the name it lost changing hands (`previousName`, as core-unit's `Transferred` rules are told it),
+ *  where it's a great person and the name is one of its kind's: a real person's name, which wasn't its old owner's to
+ *  give, so Leonardo da Vinci is still Leonardo da Vinci in a captured city. Any other name its old owner gave it stays
+ *  lost (one of its kind's names, given by the player, is kept as if it were its own).
+ */
+export const keepGreatPersonName = (
+  unit: Unit,
+  previousName: string | null | undefined
+): void => {
+  if (
+    unit instanceof GreatPerson &&
+    typeof previousName === 'string' &&
+    unit.name() === null &&
+    greatPersonNamesFor(unit).includes(previousName)
+  ) {
+    unit.setName(previousName);
   }
 };
