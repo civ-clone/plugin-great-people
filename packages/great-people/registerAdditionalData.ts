@@ -64,6 +64,7 @@ const yieldNameOf = (value: Yield): string => {
   let group: Function = value.constructor;
 
   while (
+    group !== Yield &&
     Object.getPrototypeOf(group) !== Yield &&
     Object.getPrototypeOf(group) !== Function.prototype
   ) {

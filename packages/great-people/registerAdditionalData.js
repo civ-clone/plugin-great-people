@@ -25,7 +25,8 @@ const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
 //  it is saved under, which differs for some (`GoldYield`).
 const yieldNameOf = (value) => {
     let group = value.constructor;
-    while (Object.getPrototypeOf(group) !== Yield_1.default &&
+    while (group !== Yield_1.default &&
+        Object.getPrototypeOf(group) !== Yield_1.default &&
         Object.getPrototypeOf(group) !== Function.prototype) {
         group = Object.getPrototypeOf(group);
     }
