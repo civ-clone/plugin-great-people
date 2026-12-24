@@ -7,13 +7,13 @@ great tile improvement. Cities can have Engineers, a specialist who makes shield
 
 ## Packages
 
-| Package                   | What it is                                                                                                |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `great-people`            | The add-on, ticked in New Game's Rules section: banking points, births, the orders' rules, golden ages.   |
-| `great-people-civ1`       | Civilization: what earns points (specialists, Wonders, size), Civilization IV's threshold and kind.       |
-| `great-people-civ2`       | Civilization II: the same, with its own specialists and Wonders.                                          |
-| `great-people-promotions` | With Promotions too: a joined Great General gives new units experience; battle experience earns Generals. |
-| `ui-great-people`         | The page: the city screen's section, notices, the orders' keys and icons, the golden age's top bar.       |
+| Package                   | What it is                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `great-people`            | The add-on, ticked in New Game's Rules section: banking points, births, the orders' rules, golden ages.    |
+| `great-people-civ1`       | Civilization: what earns points (specialists, Wonders, size), Civilization IV's threshold and kind.        |
+| `great-people-civ2`       | Civilization II: the same, with its own specialists and Wonders.                                           |
+| `great-people-promotions` | With Promotions too: a joined Great General gives new units experience; battle experience earns Generals.  |
+| `ui-great-people`         | The page: the city screen's section, notices, the orders' keys and icons, the golden age's top bar, looks. |
 
 What a great person is, each city's progress and each player's count are
 [`core-great-person`](https://github.com/civ-clone/core-great-person). The great people's orders (Research, hurrying a
@@ -122,6 +122,9 @@ Each kind of great person has its own picture as a unit, `units/greatscientist`,
 `units/greatmerchant`, `units/greatartist` and `units/greatgeneral`, in each pixel-art pack, Civilization's and
 Civilization II's: a scholar with a flask, a builder with a hammer, a merchant with a purse, an artist with a lyre or
 palette and a general with a banner and sword. They're our own, drawn for the add-on in the style of each pack's units.
+
+On the 3D map each great person is one figure on foot, not a squad: the realistic models have one of their own for
+each kind, and where a set has none it's drawn from the built-in figures, with a case, a sword or nothing in hand.
 
 Great people can't be bribed and are never given a home city once the sets' copies of base-unit-action-bribe-unit and
 base-unit-action-rules give `Unbribable` and `NoHomeCity`, which the add-on finds for itself; until then they can be

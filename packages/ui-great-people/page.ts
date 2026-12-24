@@ -28,6 +28,8 @@ import {
   tradeMark,
 } from './icons';
 import { improvementLooks } from '@civ-clone/ui-map/lib/improvementLooks';
+import { greatPersonLooks } from './unitLooks';
+import { unitLooks } from '@civ-clone/ui-map/lib/unitLooks';
 import { civ2UnitAnchors, unitArt } from './unitArt';
 import { yieldsCell } from './joinedCells';
 import {
@@ -332,8 +334,10 @@ export const improvementLooksOf: {
  * Great people's page part, in a game that has the add-on:
  *  - the city screen has a section with the city's progress towards its next great person and each kind's points;
  *  - their points are a yield with its icon, a star, which has no row of its own: the section shows them;
- *  - each kind has its icon, a badge drawn in code, in every pack, for the section and the Civilopedia (a great person
- *    on the map is drawn as the packs draw a unit they've no art for);
+ *  - each kind has its icon, a badge drawn in code, in every pack, for the section and the Civilopedia, and its own
+ *    picture as a unit on the map (`unitArt`);
+ *  - on the 3D map each great person is one figure on foot, not a squad of spearmen, in a model set's model or, where
+ *    it has none for it, the built-in figures (`greatPersonLooks`);
  *  - the great people's own orders are on Shift+G, whichever the unit has: the Great Scientist's Research, its button
  *    the unit with a flask over it, the Great Engineer's order to hurry a build, with a hammer, and the Great
  *    Merchant's trade mission, with a coin, given to a rival's city beside it as a Caravan's trade route is;
@@ -522,6 +526,9 @@ export default (scope: GameScope): void => {
       clears: true,
       takes: true,
     })
+  );
+  Object.entries(greatPersonLooks).forEach(([kind, look]) =>
+    scope.register(unitLooks, kind, look)
   );
   scope.register(unitMarks, 'great-people-general', {
     order: 30,
