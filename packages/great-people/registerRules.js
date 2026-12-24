@@ -166,7 +166,9 @@ const register = (game) => {
         game.engine.emit(exports.GREAT_PERSON_HURRIED, unit.player(), city, shields);
     })), new GreatPersonTraded_1.default('great-people:great-person/traded/tell', new Effect_1.default((unit, city, gold) => {
         game.engine.emit(exports.GREAT_PERSON_TRADED, unit.player(), city, gold);
-    })), new GreatPersonBorn_1.default('great-people:great-person/born/name', new High_1.default(), new Effect_1.default((greatPerson) => (0, names_1.nameGreatPerson)(greatPerson, game))), new Transferred_1.default('great-people:great-person/transferred/name', new Effect_1.default((unit, _to, _from, previousName) => (0, names_1.keepGreatPersonName)(unit, previousName))), new GreatPersonBorn_1.default('great-people:great-person/born/tell', new Effect_1.default((greatPerson, city) => {
+    })), new GreatPersonBorn_1.default('great-people:great-person/born/name', new High_1.default(), new Effect_1.default((greatPerson) => (0, names_1.nameGreatPerson)(greatPerson, game))), new Transferred_1.default('great-people:great-person/transferred/name', 
+    // Before the sets' own rules, which tell the engine's listeners of the transfer.
+    new High_1.default(), new Effect_1.default((unit, _to, _from, previousName) => (0, names_1.keepGreatPersonName)(unit, previousName))), new GreatPersonBorn_1.default('great-people:great-person/born/tell', new Effect_1.default((greatPerson, city) => {
         game.engine.emit(exports.GREAT_PERSON_BORN, greatPerson, city);
     })), new GoldenAgeStarted_1.default('great-people:golden-age/started/tell', new Effect_1.default((player, cause, turns, extended) => {
         game.engine.emit(exports.GOLDEN_AGE_STARTED, player, cause, turns, extended);

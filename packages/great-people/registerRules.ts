@@ -208,6 +208,8 @@ export const register = (game: Game): void => {
     ),
     new Transferred(
       'great-people:great-person/transferred/name',
+      // Before the sets' own rules, which tell the engine's listeners of the transfer.
+      new High(),
       new Effect(
         (
           unit: Unit,
