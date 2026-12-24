@@ -1,5 +1,6 @@
 import Game from '@civ-clone/core-game/Game';
 import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
+import Unit from '@civ-clone/core-unit/Unit';
 /** The longest name a unit is given, as long as a player may give one. */
 export declare const greatPersonNameMaxLength = 24;
 /**
@@ -21,4 +22,13 @@ export declare const greatPersonNamesFor: (
 export declare const nameGreatPerson: (
   greatPerson: GreatPerson,
   game: Pick<Game, 'extension'>
+) => void;
+/**
+ * Gives `unit` back the name it lost changing hands (`previousName`, as core-unit's `Transferred` rules are told it),
+ *  where it's a great person and the name is one of its kind's: a real person's name, which wasn't its old owner's to
+ *  give, so Leonardo da Vinci is still Leonardo da Vinci in a captured city. A name its old owner gave it stays lost.
+ */
+export declare const keepGreatPersonName: (
+  unit: Unit,
+  previousName: string | null | undefined
 ) => void;

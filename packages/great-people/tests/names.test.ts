@@ -8,6 +8,7 @@ import {
   greatPersonNames,
   greatPersonNamesFor,
 } from '../names';
+import Unit from '@civ-clone/core-unit/Unit';
 import { GREAT_PERSON_BORN, register } from '../registerRules';
 import City from '@civ-clone/core-city/City';
 import Game from '@civ-clone/core-game/Game';
@@ -124,5 +125,22 @@ describe('names', (): void => {
     game.rules.process(GreatPersonBorn, scientist, city);
 
     expect(scientist.name()).to.equal('Ada');
+  });
+
+  it("should keep a great person's name when it changes hands, but not one its old owner gave it", async (): Promise<void> => {
+    const { city, game, player } = await setUp(register),
+      rival = new Player(game.rules),
+      scientist = bear(game, GreatScientist, player, city),
+      renamed = bear(game, GreatScientist, player, city),
+      warrior = new Unit(null, player, city.tile(), game.rules);
+
+    renamed.setName('Bob');
+    warrior.setName('Euclid');
+
+    [scientist, renamed, warrior].forEach((unit) => unit.transfer(rival));
+
+    expect(scientist.name()).to.equal('Euclid');
+    expect(renamed.name()).to.null;
+    expect(warrior.name()).to.null;
   });
 });

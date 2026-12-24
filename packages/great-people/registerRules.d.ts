@@ -61,7 +61,8 @@ export declare const vetoRules: (
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
  *  off again); computer players do either with great people that have nothing better to do. Each great person is
- *  given a real person's name when born (`nameGreatPerson`). The engine's listeners are told of each birth
+ *  given a real person's name when born (`nameGreatPerson`), which it keeps when it changes hands
+ *  (`keepGreatPersonName`). The engine's listeners are told of each birth
  *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
  *  each joining and great improvement built.
  *

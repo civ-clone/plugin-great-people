@@ -1,9 +1,13 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.nameGreatPerson = exports.greatPersonNamesFor = exports.greatPersonNames = exports.greatPersonNameMaxLength = void 0;
+exports.keepGreatPersonName = exports.nameGreatPerson = exports.greatPersonNamesFor = exports.greatPersonNames = exports.greatPersonNameMaxLength = void 0;
 const Kinds_1 = require("@civ-clone/core-great-person/Kinds");
 const GreatPeopleBorn_1 = require("@civ-clone/core-great-person/GreatPeopleBorn");
 const GreatPersonKinds_1 = require("@civ-clone/core-great-person/GreatPersonKinds");
+const GreatPerson_1 = __importDefault(require("@civ-clone/core-great-person/GreatPerson"));
 const DataObject_1 = require("@civ-clone/core-data-object/DataObject");
 /** The longest name a unit is given, as long as a player may give one. */
 exports.greatPersonNameMaxLength = 24;
@@ -170,4 +174,18 @@ const nameGreatPerson = (greatPerson, game) => {
     }
 };
 exports.nameGreatPerson = nameGreatPerson;
+/**
+ * Gives `unit` back the name it lost changing hands (`previousName`, as core-unit's `Transferred` rules are told it),
+ *  where it's a great person and the name is one of its kind's: a real person's name, which wasn't its old owner's to
+ *  give, so Leonardo da Vinci is still Leonardo da Vinci in a captured city. A name its old owner gave it stays lost.
+ */
+const keepGreatPersonName = (unit, previousName) => {
+    if (unit instanceof GreatPerson_1.default &&
+        typeof previousName === 'string' &&
+        unit.name() === null &&
+        (0, exports.greatPersonNamesFor)(unit).includes(previousName)) {
+        unit.setName(previousName);
+    }
+};
+exports.keepGreatPersonName = keepGreatPersonName;
 //# sourceMappingURL=names.js.map

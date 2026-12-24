@@ -53,6 +53,7 @@ const EngineerSpecialist_1 = __importDefault(require("./EngineerSpecialist"));
 const GreatPersonHurried_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatPersonHurried"));
 const GreatPersonTraded_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatPersonTraded"));
 const Trade_1 = __importDefault(require("@civ-clone/base-terrain-yield-trade/Trade"));
+const Transferred_1 = __importDefault(require("@civ-clone/core-unit/Rules/Transferred"));
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
 const goldenAge_1 = require("@civ-clone/base-unit-action-great-person/goldenAge");
 const hurry_1 = require("@civ-clone/base-unit-action-great-person/hurry");
@@ -126,7 +127,8 @@ exports.vetoRules = vetoRules;
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
  *  off again); computer players do either with great people that have nothing better to do. Each great person is
- *  given a real person's name when born (`nameGreatPerson`). The engine's listeners are told of each birth
+ *  given a real person's name when born (`nameGreatPerson`), which it keeps when it changes hands
+ *  (`keepGreatPersonName`). The engine's listeners are told of each birth
  *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
  *  each joining and great improvement built.
  *
@@ -164,7 +166,7 @@ const register = (game) => {
         game.engine.emit(exports.GREAT_PERSON_HURRIED, unit.player(), city, shields);
     })), new GreatPersonTraded_1.default('great-people:great-person/traded/tell', new Effect_1.default((unit, city, gold) => {
         game.engine.emit(exports.GREAT_PERSON_TRADED, unit.player(), city, gold);
-    })), new GreatPersonBorn_1.default('great-people:great-person/born/name', new High_1.default(), new Effect_1.default((greatPerson) => (0, names_1.nameGreatPerson)(greatPerson, game))), new GreatPersonBorn_1.default('great-people:great-person/born/tell', new Effect_1.default((greatPerson, city) => {
+    })), new GreatPersonBorn_1.default('great-people:great-person/born/name', new High_1.default(), new Effect_1.default((greatPerson) => (0, names_1.nameGreatPerson)(greatPerson, game))), new Transferred_1.default('great-people:great-person/transferred/name', new Effect_1.default((unit, _to, _from, previousName) => (0, names_1.keepGreatPersonName)(unit, previousName))), new GreatPersonBorn_1.default('great-people:great-person/born/tell', new Effect_1.default((greatPerson, city) => {
         game.engine.emit(exports.GREAT_PERSON_BORN, greatPerson, city);
     })), new GoldenAgeStarted_1.default('great-people:golden-age/started/tell', new Effect_1.default((player, cause, turns, extended) => {
         game.engine.emit(exports.GOLDEN_AGE_STARTED, player, cause, turns, extended);
