@@ -336,8 +336,8 @@ export const improvementLooksOf: {
  *  - their points are a yield with its icon, a star, which has no row of its own: the section shows them;
  *  - each kind has its icon, a badge drawn in code, in every pack, for the section and the Civilopedia, and its own
  *    picture as a unit on the map (`unitArt`);
- *  - on the 3D map each great person is one figure on foot where the model set has no model of its own for it
- *    (`greatPersonLooks`), not a squad of spearmen;
+ *  - on the 3D map each great person is one figure on foot, not a squad of spearmen, in a model set's model or, where
+ *    it has none for it, the built-in figures (`greatPersonLooks`);
  *  - the great people's own orders are on Shift+G, whichever the unit has: the Great Scientist's Research, its button
  *    the unit with a flask over it, the Great Engineer's order to hurry a build, with a hammer, and the Great
  *    Merchant's trade mission, with a coin, given to a rival's city beside it as a Caravan's trade route is;
