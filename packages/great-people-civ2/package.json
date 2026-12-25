@@ -1,7 +1,7 @@
 {
   "name": "@civ-clone/great-people-civ2",
   "version": "0.1.1",
-  "description": "Great people in a civ-clone game under Civilization II’s rules: what earns its cities great person points (its specialists, its Wonders and its size), Civilization IV’s threshold and kind, the Great Scientist’s research, and golden ages: their length, the production bonus in the set’s tile yields, and the happiness meter from the set’s own happiness. Part of any game that has both, and of no other.",
+  "description": "Great people in a civ-clone game under Civilization II’s rules: what earns its cities great person points (its specialists, its Wonders and its size), Civilization IV’s threshold and kind, the Great Scientist’s research, and golden ages: their length, the production, science and tax bonus in the set’s city yields, and the happiness meter from the set’s own happiness. Part of any game that has both, and of no other.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-great-people.git",
   "author": "dom111 <dom111@users.noreply.github.com>",
@@ -38,6 +38,6 @@
     "@civ-clone/core-rule": "^0.1.13",
     "@civ-clone/core-unit": "^0.1.36",
     "@civ-clone/core-yield": "^0.1.6",
-    "@civ-clone/great-people": "^0.1.0"
+    "@civ-clone/great-people": "^0.1.4"
   }
 }

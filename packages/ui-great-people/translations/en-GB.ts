@@ -15,7 +15,7 @@ i18next.addResources('en-GB', 'default', {
   'Civilopedia.text.HurryBuild':
     'A Great Engineer in one of its civilisation’s cities, with moves left, adds shields to what the city is building, and is gone: how many depends on the game’s rules, but never more than are left to build. It can’t while the city builds nothing, or has nothing left to build. Several can hurry the same build.',
   'Civilopedia.text.TradeMission':
-    'A Great Merchant beside a city of a civilisation at peace with its own, with moves left, brings its civilisation gold, and is gone: as much as that city has made in trade over its last turns. It sets up no trade route, and gives no research. Not while the two are at war, or under a ceasefire alone.',
+    'A Great Merchant beside a city of a civilisation at peace with its own, with moves left, brings its civilisation gold, and is gone: 50, and more the more trade that city has made over its last turns. It sets up no trade route, and gives no research. Not while the two are at war, or under a ceasefire alone.',
   'Civilopedia.text.JoinAsGreatPerson':
     'A great person in one of its civilisation’s cities, with moves left, joins it for good, and is gone. It adds what several of its kind’s specialists make, which the city’s buildings multiply as they do theirs, though it is no citizen, eats no food and works no tile; it earns no great person points. A Great General adds none of that, instead $t(Civilopedia.part.GreatGeneral.joins_{{joins}}). Joined great people stay with the city when it is taken, and are lost if it is destroyed.',
   'Civilopedia.text.BuildGreatImprovement':
