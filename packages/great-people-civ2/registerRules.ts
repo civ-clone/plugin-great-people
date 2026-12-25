@@ -83,18 +83,18 @@ import Trade from '@civ-clone/base-terrain-yield-trade/Trade';
 import EngineerSpecialist from '@civ-clone/great-people/EngineerSpecialist';
 import Game from '@civ-clone/core-game/Game';
 import { MeterWeights } from '@civ-clone/base-golden-age/styles';
-import Priority from '@civ-clone/core-rule/Priority';
 import Unit from '@civ-clone/core-unit/Unit';
 import Yield from '@civ-clone/core-yield/Yield';
-import { civ4Production } from '@civ-clone/base-golden-age/styles';
-import { setGoldenAgeRules } from '@civ-clone/great-people/goldenAges';
+import {
+  goldenAgeYields,
+  setGoldenAgeRules,
+} from '@civ-clone/great-people/goldenAges';
 import stagedHappiness from '@civ-clone/civ2-city-happiness/lib/stagedHappiness';
-import { tileYieldSteps } from '@civ-clone/civ2-city/lib/tileYieldPipeline';
 import { civ4Style } from '@civ-clone/core-great-person/styles';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
 import { isObsolete } from '@civ-clone/base-wonder/lib/obsolete';
 import { researchWhatIsLeft } from '@civ-clone/base-unit-action-great-person/research';
-import { tradeMissionFromHistory } from '@civ-clone/base-unit-action-great-person/trade';
+import { tradeMissionGold } from '@civ-clone/great-people/trade';
 
 /** The kind each of Civilization II's specialists earns points of, and the plugin's Engineer. */
 export const specialists: SpecialistPoints[] = [
@@ -154,15 +154,6 @@ export const citizensOf =
   };
 
 /**
- * Where the golden age's shield goes among Civilization II's tile yield steps: after the government's penalty and
- *  pollution's halving, as in Civilization's tiles, and before the floor (§3). The pipeline has no step of its own for
- *  it, so it sits between the two steps' priorities.
- */
-export const goldenAgeTileStep = new Priority(
-  (tileYieldSteps.pollution + tileYieldSteps.floor) / 2
-);
-
-/**
  * What one of each kind's specialists makes under Civilization II's rules, for a great person who joins a city (three
  *  times this): an Entertainer's 2 luxuries, a Tax Collector's 3 gold and a Scientist's 3 research (civ2-city's
  *  `data/cityRules`), and the Engineer's 2 shields.
@@ -201,11 +192,11 @@ export const citadelDamageOf = (unit: Unit): number =>
  *  a tile becomes, and makes 2 shields, as each of the set's specialists makes 2 of its yield, earning Great Engineer
  *  points as they earn theirs. A Great Engineer adds 150 shields and 15 more for each of the city's size to its build
  *  (half Civilization V's, as these sets' Wonders cost about half its), never more than is left; a Great Merchant's trade mission
- *  brings the rival city's trade over its last 8 turns as gold.
+ *  brings 50 gold and 4 times the rival city's trade over its last 8 turns (`tradeMissionGold`).
  *
- * Golden ages (D3, D4, §7): 8 turns, and a shield more on each worked tile that gives one (Civilization IV's), after
- *  the government's penalty and pollution (`goldenAgeTileStep`). The meter counts each city's citizens as Civilization
- *  II's own staged happiness has them.
+ * Golden ages (D3, D4, §7): 8 turns, adding half a city's shields and a quarter of its science and tax, as shares of
+ *  what its tiles and citizens make before any building's modifier (`goldenAgeYields`), as a Library's science is. The
+ *  meter counts each city's citizens as Civilization II's own staged happiness has them.
  *
  * A great person who joins a city adds three specialists' output (`joinedSpecialists`); each great improvement adds 3
  *  of its yield to its tile (`improvementYields`), through the set's square steps like the tile's own; and a Citadel
@@ -226,7 +217,7 @@ export const register = (game: Game): void => {
       base: 150,
       perSize: 15,
     }),
-    ...tradeMissionFromHistory(game, { prefix: 'great-people-civ2' }),
+    ...tradeMissionGold(game, { prefix: 'great-people-civ2' }),
     ...civ4Style(game, { prefix: 'great-people-civ2' }),
     ...specialistPoints(game, specialists, { prefix: 'great-people-civ2' }),
     ...wonderPoints(
@@ -241,10 +232,11 @@ export const register = (game: Game): void => {
     ...setGoldenAgeRules(game, citizensOf(game), {
       prefix: 'great-people-civ2',
     }),
-    ...civ4Production(game, {
-      prefix: 'great-people-civ2',
-      priority: goldenAgeTileStep,
-    }),
+    ...goldenAgeYields(
+      game,
+      { Production, Research, Gold },
+      { prefix: 'great-people-civ2' }
+    ),
     ...joinedAsSpecialists(joinedSpecialists, {
       prefix: 'great-people-civ2',
     }),

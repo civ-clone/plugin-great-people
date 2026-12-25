@@ -10,49 +10,30 @@ import {
   GreatPersonPoints,
   GreatScientistPoints,
 } from '@civ-clone/core-great-person/Yields';
-import * as Governments from '@civ-clone/civ2-government/Governments';
-import {
-  Forest,
-  Grassland,
-  Hills,
-  Ocean,
-  Plains,
-} from '@civ-clone/civ2-world/Terrains';
-import {
-  Irrigation,
-  Mine,
-  Pollution,
-} from '@civ-clone/civ2-world/TileImprovements';
+import { Grassland } from '@civ-clone/civ2-world/Terrains';
 import {
   citizensOf,
-  goldenAgeTileStep,
   improvementYields,
   register,
   specialists,
   wonders,
 } from '../registerRules';
-import { GOLDEN_AGE } from '@civ-clone/base-golden-age/goldenAge';
+import {
+  GOLDEN_AGE,
+  startGoldenAge,
+} from '@civ-clone/base-golden-age/goldenAge';
+import BaseProduction from '@civ-clone/base-terrain-yield-production/Production';
+import CityTileYield from '@civ-clone/core-city/Rules/CityTileYield';
+import { GREAT_PEOPLE } from '@civ-clone/base-golden-age/causes';
+import YieldModifier from '@civ-clone/core-city/Rules/YieldModifier';
 import Game from '@civ-clone/core-game/Game';
-import Government from '@civ-clone/core-government/Government';
-import { LEADER_CELEBRATION } from '@civ-clone/civ2-city/lib/celebrating';
-import LandMassRegistry from '@civ-clone/core-world/LandMassRegistry';
-import { PendingEffect } from '@civ-clone/core-pending-effect';
 import Player from '@civ-clone/core-player/Player';
 import { Production } from '@civ-clone/civ2-city/Yields';
-import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
 import Generator from '@civ-clone/core-world-generator/Generator';
-import { Land } from '@civ-clone/core-terrain/Types';
 import Terrain from '@civ-clone/core-terrain/Terrain';
 import World from '@civ-clone/core-world/World';
-import TerrainFeatureRegistry from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
-import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
-import TileImprovementRegistry from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
-import { civ4Production } from '@civ-clone/base-golden-age/styles';
 import stagedHappiness from '@civ-clone/civ2-city-happiness/lib/stagedHappiness';
 import tileYield from '@civ-clone/civ2-city/Rules/City/tile-yield';
-import { tileYieldSteps } from '@civ-clone/civ2-city/lib/tileYieldPipeline';
-import worldTileYield from '@civ-clone/civ2-world/Rules/Tile/yield';
-import worldYieldModifier from '@civ-clone/civ2-world/Rules/Tile/yield-modifier';
 import '@civ-clone/civ2-world/registerTerrains';
 import '@civ-clone/civ2-world/registerTerrainFeatures';
 import '@civ-clone/civ2-world/registerTileImprovements';
@@ -157,137 +138,35 @@ class GrasslandGenerator extends Generator {
   }
 }
 
-class LandGenerator extends Generator {
-  async generate(): Promise<Terrain[]> {
-    return new Array(this.height() * this.width())
-      .fill(0)
-      .map((): Terrain => new Land());
-  }
-}
-
 describe('great-people-civ2: golden ages', (): void => {
-  const governments = [
-      Governments.Anarchy,
-      Governments.Despotism,
-      Governments.Monarchy,
-      Governments.Communism,
-      Governments.Fundamentalism,
-      Governments.Republic,
-      Governments.Democracy,
-    ],
-    // The tiles, as civ2-city's own tests lay them: each a terrain and its improvements.
-    tiles: [typeof Terrain, (typeof TileImprovement)[]][] = [
-      [Hills, [Mine]],
-      [Forest, []],
-      [Plains, [Irrigation]],
-      [Grassland, []],
-      [Forest, [Pollution]],
-      [Hills, [Mine, Pollution]],
-      [Ocean, []],
-    ],
-    // What `tiles` give a city of `government`'s, celebrating or not, with a golden age on or not, through
-    //  civ2-world's square rules, civ2-city's steps and the glue's shield, as `City#tileYields` has them.
-    shields = async (
-      government: typeof Government,
-      { celebrating = false, goldenAge = false } = {}
-    ): Promise<number[]> => {
-      const ruleRegistry = new RuleRegistry(),
-        tileImprovementRegistry = new TileImprovementRegistry(),
-        terrainFeatureRegistry = new TerrainFeatureRegistry(),
-        playerGovernmentRegistry = {
-          getByPlayer: () => ({
-            is: (...Types: (typeof Government)[]) =>
-              Types.some((Type) => Type === government),
-            get: () => new government(),
-          }),
-        } as any,
-        playerResearchRegistry = {
-          getByPlayer: () => ({ completed: () => false }),
-        } as any,
-        celebrations = {
-          getByTarget: () =>
-            celebrating ? [{ handler: () => LEADER_CELEBRATION }] : [],
-        } as any,
-        game = new Game(),
-        world = await new World(
-          new LandGenerator(5, 5),
-          ruleRegistry,
-          new LandMassRegistry()
-        ).build(),
-        player = new Player(ruleRegistry),
-        city = new City(player, world.get(2, 2), 'Test', ruleRegistry);
+  it("should add half a city's shields, and a quarter of its science and tax, in a golden age, and nothing to its tiles", async (): Promise<void> => {
+    const { city, game, player } = await setUp(register, { shields: 10 }),
+      fromGoldenAge = (): number =>
+        city
+          .yields()
+          .filter((cityYield: Yield) => cityYield instanceof BaseProduction)
+          .flatMap((cityYield: Yield) => cityYield.values())
+          .filter(([, provider]) => provider === GOLDEN_AGE)
+          .reduce((total, [value]) => total + value, 0),
+      goldenAgeRules = (Type: typeof CityTileYield | typeof YieldModifier) =>
+        game.rules
+          .get(Type as typeof CityTileYield)
+          .map((rule) => rule.id())
+          .filter((id) => (id ?? '').includes('golden-age'));
 
-      ruleRegistry.register(
-        ...worldTileYield(tileImprovementRegistry, terrainFeatureRegistry),
-        ...worldYieldModifier(
-          tileImprovementRegistry,
-          playerGovernmentRegistry
-        ),
-        ...tileYield(
-          tileImprovementRegistry,
-          playerGovernmentRegistry,
-          playerResearchRegistry,
-          celebrations
-        ),
-        ...civ4Production(game, {
-          prefix: 'test',
-          priority: goldenAgeTileStep,
-        })
-      );
+    expect(fromGoldenAge()).to.equal(0);
 
-      if (goldenAge) {
-        game.pendingEffects.register(
-          new PendingEffect(GOLDEN_AGE, player, {
-            firstTurn: '0',
-            endTurn: '99',
-          })
-        );
-      }
-
-      return tiles.map(([TerrainType, Improvements], x) => {
-        const tile = world.get(x % 5, Math.floor(x / 5) * 4);
-
-        tile.setTerrain(new TerrainType());
-        Improvements.forEach((Improvement) =>
-          tileImprovementRegistry.register(new Improvement(tile))
-        );
-        tile.clearYieldCache(player);
-
-        return city
-          .tileYields(tile)
-          .filter((tileYield) => tileYield instanceof Production)
-          .reduce((total, tileYield) => total + tileYield.value(), 0);
-      });
-    };
-
-  it('should add a shield to each worked tile with shields, after the government and pollution, with every government, celebrating or not', async (): Promise<void> => {
-    for (const government of governments) {
-      for (const celebrating of [false, true]) {
-        const without = await shields(government, { celebrating }),
-          withOne = await shields(government, {
-            celebrating,
-            goldenAge: true,
-          });
-
-        expect(
-          withOne,
-          `${government.name}${celebrating ? ', celebrating' : ''}`
-        ).to.eql(without.map((value) => value + (value >= 1 ? 1 : 0)));
-      }
-    }
-  });
-
-  it("should come after Despotism's penalty, so a Forest's 2 shields become 3", async (): Promise<void> => {
-    const [, forest] = await shields(Governments.Despotism, {
-      goldenAge: true,
+    startGoldenAge(player, GREAT_PEOPLE, game, {
+      firstTurn: game.turn.value(),
     });
 
-    expect(forest).to.equal(3);
-  });
-
-  it('should sit after pollution and before the floor in the pipeline', (): void => {
-    expect(goldenAgeTileStep.value()).to.be.above(tileYieldSteps.pollution);
-    expect(goldenAgeTileStep.value()).to.be.below(tileYieldSteps.floor);
+    expect(fromGoldenAge()).to.equal(5);
+    expect(goldenAgeRules(CityTileYield)).to.eql([]);
+    expect(goldenAgeRules(YieldModifier)).to.eql([
+      'great-people-civ2:city/yield-modifier/golden-age',
+      'great-people-civ2:research:city/yield-modifier/golden-age',
+      'great-people-civ2:gold:city/yield-modifier/golden-age',
+    ]);
   });
 
   it("should count a city's citizens for the meter as Civilization II's staged happiness does", async (): Promise<void> => {

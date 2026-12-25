@@ -6,11 +6,6 @@ import {
   GreatPersonPoints,
   GreatScientistPoints,
 } from '@civ-clone/core-great-person/Yields';
-import * as Governments from '@civ-clone/civ1-government/Governments';
-import {
-  DESPOTISM_PENALTY,
-  governmentTileYield,
-} from '@civ-clone/civ1-world/lib/governmentTileYield';
 import {
   calculateCitizenState,
   citizenSummary,
@@ -26,19 +21,13 @@ import BusyFortified from '@civ-clone/base-unit-action-fortify/Rules/Fortified';
 import Fortified from '@civ-clone/base-unit-improvement-fortified/UnitImprovements/Fortified';
 import City from '@civ-clone/core-city/City';
 import CityTileYield from '@civ-clone/core-city/Rules/CityTileYield';
+import YieldModifier from '@civ-clone/core-city/Rules/YieldModifier';
+import BaseProduction from '@civ-clone/base-terrain-yield-production/Production';
+import { GOLDEN_AGE } from '@civ-clone/base-golden-age/goldenAge';
 import { GREAT_PEOPLE } from '@civ-clone/base-golden-age/causes';
 import Game from '@civ-clone/core-game/Game';
-import Government from '@civ-clone/core-government/Government';
-import { LEADER_CELEBRATION } from '@civ-clone/civ1-city-happiness/lib/cityStatus';
-import { PendingEffect } from '@civ-clone/core-pending-effect';
-import Player from '@civ-clone/core-player/Player';
-import PlayerGovernment from '@civ-clone/core-government/PlayerGovernment';
-import { Pollution } from '@civ-clone/civ1-world/TileImprovements';
 import { Production } from '@civ-clone/civ1-world/Yields';
-import Tile from '@civ-clone/core-world/Tile';
-import TileImprovementRegistry from '@civ-clone/core-tile-improvement/TileImprovementRegistry';
 import Yield from '@civ-clone/core-yield/Yield';
-import celebrationYield from '@civ-clone/civ1-city-happiness/Rules/City/celebration-yield';
 import { expect } from 'chai';
 import { register as registerGreatPeople } from '@civ-clone/great-people/registerRules';
 import { checkForGreatPerson } from '@civ-clone/core-great-person/greatPeople';
@@ -140,147 +129,34 @@ describe('great-people-civ1: names', (): void => {
 });
 
 describe('great-people-civ1: golden ages', (): void => {
-  // Every government, and a tile of each number of shields, polluted or not, in a city celebrating or not: what the
-  //  tile gives the city, as civ1-world's tile rules and the celebration's own rule have it, with a golden age on and
-  //  without.
-  const governments = [
-      Governments.Anarchy,
-      Governments.Despotism,
-      Governments.Monarchy,
-      Governments.Communism,
-      Governments.Republic,
-      Governments.Democracy,
-    ],
-    // What civ1-world's tile rules give, for a city that isn't celebrating: the terrain's, the government's step, then
-    //  pollution's halving, each by its provider, as the celebration's rule reads them.
-    tileYields = (
-      shields: number,
-      government: PlayerGovernment,
-      polluted: boolean
-    ): Yield[] => {
-      const stepped = governmentTileYield(Production, shields, government),
-        after = polluted ? Math.ceil(stepped / 2) : stepped,
-        yields = [new Production(shields, 'Terrain')];
+  it("should add half a city's shields, and a quarter of its science and tax, in a golden age, and nothing to its tiles", async (): Promise<void> => {
+    const { city, game, player } = await setUp(register, { shields: 10 }),
+      fromGoldenAge = (): number =>
+        city
+          .yields()
+          .filter((cityYield: Yield) => cityYield instanceof BaseProduction)
+          .flatMap((cityYield: Yield) => cityYield.values())
+          .filter(([, provider]) => provider === GOLDEN_AGE)
+          .reduce((total, [value]) => total + value, 0),
+      goldenAgeRules = (Type: typeof CityTileYield | typeof YieldModifier) =>
+        game.rules
+          .get(Type as typeof CityTileYield)
+          .map((rule) => rule.id())
+          .filter((id) => (id ?? '').includes('golden-age'));
 
-      if (stepped !== shields) {
-        yields.push(new Production(stepped - shields, DESPOTISM_PENALTY));
-      }
+    expect(fromGoldenAge()).to.equal(0);
 
-      if (after !== stepped) {
-        yields.push(new Production(after - stepped, Pollution.name));
-      }
+    startGoldenAge(player, GREAT_PEOPLE, game, {
+      firstTurn: game.turn.value(),
+    });
 
-      return yields;
-    },
-    shieldsIn = (yields: Yield[]): number =>
-      yields
-        .filter((tileYield) => tileYield instanceof Production)
-        .reduce((total, tileYield) => total + tileYield.value(), 0),
-    // What a city works out from the tile: the tile's yields through the set's `CityTileYield` rules (the glue's), as
-    //  `City#tileYields` does, and the celebration's difference.
-    worked = (
-      GovernmentType: typeof Government,
-      shields: number,
-      { celebrating = false, polluted = false, goldenAge = false } = {}
-    ): number => {
-      const game = new Game(),
-        player = new Player(game.rules),
-        playerGovernment = new PlayerGovernment(
-          player,
-          game.availableGovernments,
-          game.rules
-        );
-
-      playerGovernment.set(new GovernmentType());
-      game.playerGovernments.register(playerGovernment);
-      register(game);
-
-      const ownYields = tileYields(shields, playerGovernment, polluted),
-        tile = { id: () => 'tile', yields: () => ownYields } as unknown as Tile,
-        city = {
-          player: () => player,
-          tilesWorked: () => ({ entries: () => [tile] }),
-        } as unknown as City;
-
-      if (celebrating) {
-        game.pendingEffects.register(
-          new PendingEffect(LEADER_CELEBRATION, city)
-        );
-      }
-
-      if (goldenAge) {
-        startGoldenAge(player, GREAT_PEOPLE, game, {
-          firstTurn: game.turn.value(),
-        });
-      }
-
-      const copies = ownYields.map(
-        (tileYield) =>
-          new Production(tileYield.value(), tileYield.values()[0][1])
-      );
-
-      game.rules
-        .get(CityTileYield)
-        .forEach((rule) =>
-          rule.validate(city, tile, copies)
-            ? rule.process(city, tile, copies)
-            : undefined
-        );
-
-      const difference = (
-        celebrationYield(game.pendingEffects, game.playerGovernments, {
-          getByTile: () =>
-            polluted ? [Object.create(Pollution.prototype)] : [],
-        } as unknown as TileImprovementRegistry)[0].process(city, []) as
-          | Yield[]
-          | undefined
-      )?.filter?.((cityYield) => cityYield instanceof Production);
-
-      return (
-        shieldsIn(copies) +
-        (celebrating ? shieldsIn((difference ?? []) as Yield[]) : 0)
-      );
-    };
-
-  it('should add a shield to each worked tile with shields, with every government, celebrating or not, polluted or not', (): void => {
-    governments.forEach((GovernmentType) =>
-      [0, 1, 2, 3, 4].forEach((shields) =>
-        [false, true].forEach((celebrating) =>
-          [false, true].forEach((polluted) => {
-            const without = worked(GovernmentType, shields, {
-                celebrating,
-                polluted,
-              }),
-              playerGovernment = new PlayerGovernment(new Player());
-
-            playerGovernment.set(new GovernmentType());
-
-            const stepped = governmentTileYield(
-                Production,
-                shields,
-                playerGovernment,
-                celebrating
-              ),
-              expected = polluted ? Math.ceil(stepped / 2) : stepped,
-              what = `${GovernmentType.name}, ${shields} shields${
-                celebrating ? ', celebrating' : ''
-              }${polluted ? ', polluted' : ''}`;
-
-            // Without a golden age, as the set has it.
-            expect(without, what).to.equal(expected);
-            // With one, a shield more where there is one: never twice, never lost to the celebration.
-            expect(
-              worked(GovernmentType, shields, {
-                celebrating,
-                polluted,
-                goldenAge: true,
-              }),
-              what
-            ).to.equal(expected + (shields > 0 ? 1 : 0));
-          })
-        )
-      )
-    );
+    expect(fromGoldenAge()).to.equal(5);
+    expect(goldenAgeRules(CityTileYield)).to.eql([]);
+    expect(goldenAgeRules(YieldModifier)).to.eql([
+      'great-people-civ1:city/yield-modifier/golden-age',
+      'great-people-civ1:research:city/yield-modifier/golden-age',
+      'great-people-civ1:gold:city/yield-modifier/golden-age',
+    ]);
   });
 
   it("should count a city's citizens for the meter as Civilization's happiness does", async (): Promise<void> => {

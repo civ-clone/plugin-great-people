@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.multipliersOf = exports.MULTIPLIERS = exports.register = exports.vetoRules = exports.canImproveOf = exports.GREAT_IMPROVEMENT_BUILT = exports.GREAT_PERSON_JOINED = exports.GREAT_PERSON_TRADED = exports.GREAT_PERSON_HURRIED = exports.GOLDEN_AGE_ENDED = exports.GOLDEN_AGE_STARTED = exports.GREAT_PERSON_BORN = void 0;
+exports.multipliersOf = exports.MULTIPLIERS = exports.losesNothingOf = exports.register = exports.vetoRules = exports.canImproveOf = exports.GREAT_IMPROVEMENT_BUILT = exports.GREAT_PERSON_JOINED = exports.GREAT_PERSON_TRADED = exports.GREAT_PERSON_HURRIED = exports.GOLDEN_AGE_ENDED = exports.GOLDEN_AGE_STARTED = exports.GREAT_PERSON_BORN = void 0;
 const GreatImprovementBuilt_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatImprovementBuilt"));
 const GreatPersonJoined_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatPersonJoined"));
 const Veteran_1 = __importDefault(require("@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran"));
@@ -50,8 +50,11 @@ const GoldenAgeEnded_1 = __importDefault(require("@civ-clone/base-golden-age/Rul
 const GoldenAgeStarted_1 = __importDefault(require("@civ-clone/base-golden-age/Rules/GoldenAgeStarted"));
 const GreatPersonBorn_1 = __importDefault(require("@civ-clone/core-great-person/Rules/GreatPersonBorn"));
 const EngineerSpecialist_1 = __importDefault(require("./EngineerSpecialist"));
+const Farmland_1 = __importDefault(require("@civ-clone/base-tile-improvement-farmland/Farmland"));
 const GreatPersonHurried_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatPersonHurried"));
 const GreatPersonTraded_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatPersonTraded"));
+const Irrigation_1 = __importDefault(require("@civ-clone/base-tile-improvement-irrigation/Irrigation"));
+const Mine_1 = __importDefault(require("@civ-clone/base-tile-improvement-mine/Mine"));
 const Trade_1 = __importDefault(require("@civ-clone/base-terrain-yield-trade/Trade"));
 const Transferred_1 = __importDefault(require("@civ-clone/core-unit/Rules/Transferred"));
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
@@ -126,7 +129,8 @@ exports.vetoRules = vetoRules;
  *  new units veterans (`joinRules`); each can build its kind's great tile improvement at once (`improveRules`,
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
- *  off again); computer players do either with great people that have nothing better to do. Each great person is
+ *  off again); computer players build with a great person that has nothing better to do where that takes no farming
+ *  or mining away (`losesNothingOf`), and have it join a city otherwise. Each great person is
  *  given a real person's name when born (`nameGreatPerson`), which it keeps when it changes hands
  *  (`keepGreatPersonName`). The engine's listeners are told of each birth
  *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
@@ -179,12 +183,23 @@ const register = (game) => {
         hurry: true,
         trade: true,
         engineer: EngineerSpecialist_1.default,
-        settle: 'join',
+        settle: 'choose',
         multipliers: (0, exports.multipliersOf)(game),
+        losesNothing: (0, exports.losesNothingOf)(game),
         generals: true,
     });
 };
 exports.register = register;
+/**
+ * Whether a great improvement on a tile takes nothing away, for computer players: whether it has no Irrigation,
+ *  Farmland or Mine, which a great improvement takes the place of (base-great-improvement). Roads and the like stay.
+ */
+const losesNothingOf = (game) => (tile) => !game.tileImprovements
+    .getByTile(tile)
+    .some((improvement) => improvement instanceof Irrigation_1.default ||
+    improvement instanceof Farmland_1.default ||
+    improvement instanceof Mine_1.default);
+exports.losesNothingOf = losesNothingOf;
 /**
  * The buildings that multiply what a great person of each kind adds to a city, by class name, as both sets name them:
  *  research, shields, gold, and luxuries.

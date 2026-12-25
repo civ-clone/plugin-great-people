@@ -1,6 +1,6 @@
 {
   "name": "@civ-clone/great-people-civ1",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Great people in a civ-clone game under Civilization’s rules: what earns its cities great person points (its specialists, its Wonders and its size), Civilization IV’s threshold and kind, the Great Scientist’s research, and golden ages: their length, the production bonus in the set’s tile yields, and the happiness meter from the set’s own happiness. Part of any game that has both, and of no other.",
   "main": "index.js",
   "repository": "git@github.com:civ-clone/plugin-great-people.git",
