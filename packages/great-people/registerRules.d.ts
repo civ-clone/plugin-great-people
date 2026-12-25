@@ -60,7 +60,8 @@ export declare const vetoRules: (
  *  new units veterans (`joinRules`); each can build its kind's great tile improvement at once (`improveRules`,
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
- *  off again); computer players do either with great people that have nothing better to do. Each great person is
+ *  off again); computer players build with a great person that has nothing better to do where that takes no farming
+ *  or mining away (`losesNothingOf`), and have it join a city otherwise. Each great person is
  *  given a real person's name when born (`nameGreatPerson`), which it keeps when it changes hands
  *  (`keepGreatPersonName`). The engine's listeners are told of each birth
  *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
@@ -80,6 +81,13 @@ export declare const vetoRules: (
  *  and that set has too.
  */
 export declare const register: (game: Game) => void;
+/**
+ * Whether a great improvement on a tile takes nothing away, for computer players: whether it has no Irrigation,
+ *  Farmland or Mine, which a great improvement takes the place of (base-great-improvement). Roads and the like stay.
+ */
+export declare const losesNothingOf: (
+  game: Pick<Game, 'tileImprovements'>
+) => (tile: Tile) => boolean;
 /**
  * The buildings that multiply what a great person of each kind adds to a city, by class name, as both sets name them:
  *  research, shields, gold, and luxuries.

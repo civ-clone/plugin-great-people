@@ -21,13 +21,12 @@ const Production_1 = __importDefault(require("@civ-clone/base-terrain-yield-prod
 const Research_1 = require("@civ-clone/base-city-yield-research/Research");
 const Trade_1 = __importDefault(require("@civ-clone/base-terrain-yield-trade/Trade"));
 const EngineerSpecialist_1 = __importDefault(require("@civ-clone/great-people/EngineerSpecialist"));
-const styles_1 = require("@civ-clone/base-golden-age/styles");
 const goldenAges_1 = require("@civ-clone/great-people/goldenAges");
-const styles_2 = require("@civ-clone/core-great-person/styles");
+const styles_1 = require("@civ-clone/core-great-person/styles");
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
 const obsolete_1 = require("@civ-clone/base-wonder/lib/obsolete");
 const research_1 = require("@civ-clone/base-unit-action-great-person/research");
-const trade_1 = require("@civ-clone/base-unit-action-great-person/trade");
+const trade_1 = require("@civ-clone/great-people/trade");
 /** The kind each of Civilization's specialists earns points of, and the plugin's Engineer. */
 exports.specialists = [
     [Specialists_1.Entertainer, Yields_1.GreatArtistPoints],
@@ -97,11 +96,10 @@ exports.improvementYields = [
  *  a tile becomes, and makes 2 shields, as each of the set's specialists makes 2 of its yield, earning Great Engineer
  *  points as they earn theirs. A Great Engineer adds 150 shields and 15 more for each of the city's size to its build
  *  (half Civilization V's, as these sets' Wonders cost about half its), never more than is left; a Great Merchant's trade mission
- *  brings the rival city's trade over its last 8 turns as gold.
+ *  brings 50 gold and 4 times the rival city's trade over its last 8 turns (`tradeMissionGold`).
  *
- * Golden ages (D3, D4, §7): 8 turns, and a shield more on each worked tile that gives one (Civilization IV's). A tile's
- *  own yields already take off Despotism's shield and halve for pollution (civ1-world's tile rules), and a celebrating
- *  city's rule works out the difference from them again, so the shield comes after both, whatever the government. The
+ * Golden ages (D3, D4, §7): 8 turns, adding half a city's shields and a quarter of its science and tax, as shares of
+ *  what its tiles and citizens make before any building's modifier (`goldenAgeYields`), as a Library's science is. The
  *  meter counts each city's citizens as Civilization's own happiness has them.
  *
  * A great person who joins a city adds three specialists' output (`joinedSpecialists`); each great improvement adds 3
@@ -114,9 +112,9 @@ const register = (game) => {
         prefix: 'great-people-civ1',
         base: 150,
         perSize: 15,
-    }), ...(0, trade_1.tradeMissionFromHistory)(game, { prefix: 'great-people-civ1' }), ...(0, styles_2.civ4Style)(game, { prefix: 'great-people-civ1' }), ...(0, points_1.specialistPoints)(game, exports.specialists, { prefix: 'great-people-civ1' }), ...(0, points_1.wonderPoints)(game, exports.wonders, (WonderType) => (0, obsolete_1.isObsolete)(WonderType, game.playerResearch, game.requirements), { prefix: 'great-people-civ1' }), ...(0, points_1.basePoints)(game, { prefix: 'great-people-civ1' }), ...(0, research_1.researchWhatIsLeft)({ prefix: 'great-people-civ1' }), ...(0, goldenAges_1.setGoldenAgeRules)(game, (0, exports.citizensOf)(game), {
+    }), ...(0, trade_1.tradeMissionGold)(game, { prefix: 'great-people-civ1' }), ...(0, styles_1.civ4Style)(game, { prefix: 'great-people-civ1' }), ...(0, points_1.specialistPoints)(game, exports.specialists, { prefix: 'great-people-civ1' }), ...(0, points_1.wonderPoints)(game, exports.wonders, (WonderType) => (0, obsolete_1.isObsolete)(WonderType, game.playerResearch, game.requirements), { prefix: 'great-people-civ1' }), ...(0, points_1.basePoints)(game, { prefix: 'great-people-civ1' }), ...(0, research_1.researchWhatIsLeft)({ prefix: 'great-people-civ1' }), ...(0, goldenAges_1.setGoldenAgeRules)(game, (0, exports.citizensOf)(game), {
         prefix: 'great-people-civ1',
-    }), ...(0, styles_1.civ4Production)(game, { prefix: 'great-people-civ1' }), ...(0, join_1.joinedAsSpecialists)(exports.joinedSpecialists, {
+    }), ...(0, goldenAges_1.goldenAgeYields)(game, { Production: Production_1.default, Research: Research_1.Research, Gold: Gold_1.default }, { prefix: 'great-people-civ1' }), ...(0, join_1.joinedAsSpecialists)(exports.joinedSpecialists, {
         prefix: 'great-people-civ1',
     }), ...(0, greatImprovements_1.greatImprovementYields)(game, exports.improvementYields, {
         prefix: 'great-people-civ1',

@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.register = exports.citadelDamageOf = exports.improvementYields = exports.joinedSpecialists = exports.goldenAgeTileStep = exports.citizensOf = exports.wonders = exports.specialists = void 0;
+exports.register = exports.citadelDamageOf = exports.improvementYields = exports.joinedSpecialists = exports.citizensOf = exports.wonders = exports.specialists = void 0;
 const Wonders_1 = require("@civ-clone/civ2-wonder/Wonders");
 const Specialists_1 = require("@civ-clone/civ2-city/Specialists");
 const Yields_1 = require("@civ-clone/core-great-person/Yields");
@@ -22,16 +22,13 @@ const Production_1 = __importDefault(require("@civ-clone/base-terrain-yield-prod
 const Research_1 = require("@civ-clone/base-city-yield-research/Research");
 const Trade_1 = __importDefault(require("@civ-clone/base-terrain-yield-trade/Trade"));
 const EngineerSpecialist_1 = __importDefault(require("@civ-clone/great-people/EngineerSpecialist"));
-const Priority_1 = __importDefault(require("@civ-clone/core-rule/Priority"));
-const styles_1 = require("@civ-clone/base-golden-age/styles");
 const goldenAges_1 = require("@civ-clone/great-people/goldenAges");
 const stagedHappiness_1 = __importDefault(require("@civ-clone/civ2-city-happiness/lib/stagedHappiness"));
-const tileYieldPipeline_1 = require("@civ-clone/civ2-city/lib/tileYieldPipeline");
-const styles_2 = require("@civ-clone/core-great-person/styles");
+const styles_1 = require("@civ-clone/core-great-person/styles");
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
 const obsolete_1 = require("@civ-clone/base-wonder/lib/obsolete");
 const research_1 = require("@civ-clone/base-unit-action-great-person/research");
-const trade_1 = require("@civ-clone/base-unit-action-great-person/trade");
+const trade_1 = require("@civ-clone/great-people/trade");
 /** The kind each of Civilization II's specialists earns points of, and the plugin's Engineer. */
 exports.specialists = [
     [Specialists_1.Entertainer, Yields_1.GreatArtistPoints],
@@ -85,12 +82,6 @@ const citizensOf = (game) => (city, cityYields) => {
 };
 exports.citizensOf = citizensOf;
 /**
- * Where the golden age's shield goes among Civilization II's tile yield steps: after the government's penalty and
- *  pollution's halving, as in Civilization's tiles, and before the floor (§3). The pipeline has no step of its own for
- *  it, so it sits between the two steps' priorities.
- */
-exports.goldenAgeTileStep = new Priority_1.default((tileYieldPipeline_1.tileYieldSteps.pollution + tileYieldPipeline_1.tileYieldSteps.floor) / 2);
-/**
  * What one of each kind's specialists makes under Civilization II's rules, for a great person who joins a city (three
  *  times this): an Entertainer's 2 luxuries, a Tax Collector's 3 gold and a Scientist's 3 research (civ2-city's
  *  `data/cityRules`), and the Engineer's 2 shields.
@@ -126,11 +117,11 @@ exports.citadelDamageOf = citadelDamageOf;
  *  a tile becomes, and makes 2 shields, as each of the set's specialists makes 2 of its yield, earning Great Engineer
  *  points as they earn theirs. A Great Engineer adds 150 shields and 15 more for each of the city's size to its build
  *  (half Civilization V's, as these sets' Wonders cost about half its), never more than is left; a Great Merchant's trade mission
- *  brings the rival city's trade over its last 8 turns as gold.
+ *  brings 50 gold and 4 times the rival city's trade over its last 8 turns (`tradeMissionGold`).
  *
- * Golden ages (D3, D4, §7): 8 turns, and a shield more on each worked tile that gives one (Civilization IV's), after
- *  the government's penalty and pollution (`goldenAgeTileStep`). The meter counts each city's citizens as Civilization
- *  II's own staged happiness has them.
+ * Golden ages (D3, D4, §7): 8 turns, adding half a city's shields and a quarter of its science and tax, as shares of
+ *  what its tiles and citizens make before any building's modifier (`goldenAgeYields`), as a Library's science is. The
+ *  meter counts each city's citizens as Civilization II's own staged happiness has them.
  *
  * A great person who joins a city adds three specialists' output (`joinedSpecialists`); each great improvement adds 3
  *  of its yield to its tile (`improvementYields`), through the set's square steps like the tile's own; and a Citadel
@@ -147,12 +138,9 @@ const register = (game) => {
         prefix: 'great-people-civ2',
         base: 150,
         perSize: 15,
-    }), ...(0, trade_1.tradeMissionFromHistory)(game, { prefix: 'great-people-civ2' }), ...(0, styles_2.civ4Style)(game, { prefix: 'great-people-civ2' }), ...(0, points_1.specialistPoints)(game, exports.specialists, { prefix: 'great-people-civ2' }), ...(0, points_1.wonderPoints)(game, exports.wonders, (WonderType) => (0, obsolete_1.isObsolete)(WonderType, game.playerResearch, game.requirements), { prefix: 'great-people-civ2' }), ...(0, points_1.basePoints)(game, { prefix: 'great-people-civ2' }), ...(0, research_1.researchWhatIsLeft)({ prefix: 'great-people-civ2' }), ...(0, goldenAges_1.setGoldenAgeRules)(game, (0, exports.citizensOf)(game), {
+    }), ...(0, trade_1.tradeMissionGold)(game, { prefix: 'great-people-civ2' }), ...(0, styles_1.civ4Style)(game, { prefix: 'great-people-civ2' }), ...(0, points_1.specialistPoints)(game, exports.specialists, { prefix: 'great-people-civ2' }), ...(0, points_1.wonderPoints)(game, exports.wonders, (WonderType) => (0, obsolete_1.isObsolete)(WonderType, game.playerResearch, game.requirements), { prefix: 'great-people-civ2' }), ...(0, points_1.basePoints)(game, { prefix: 'great-people-civ2' }), ...(0, research_1.researchWhatIsLeft)({ prefix: 'great-people-civ2' }), ...(0, goldenAges_1.setGoldenAgeRules)(game, (0, exports.citizensOf)(game), {
         prefix: 'great-people-civ2',
-    }), ...(0, styles_1.civ4Production)(game, {
-        prefix: 'great-people-civ2',
-        priority: exports.goldenAgeTileStep,
-    }), ...(0, join_1.joinedAsSpecialists)(exports.joinedSpecialists, {
+    }), ...(0, goldenAges_1.goldenAgeYields)(game, { Production: Production_1.default, Research: Research_1.Research, Gold: Gold_1.default }, { prefix: 'great-people-civ2' }), ...(0, join_1.joinedAsSpecialists)(exports.joinedSpecialists, {
         prefix: 'great-people-civ2',
     }), ...(0, greatImprovements_1.greatImprovementYields)(game, exports.improvementYields, {
         prefix: 'great-people-civ2',

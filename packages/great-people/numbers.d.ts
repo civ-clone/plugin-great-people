@@ -8,6 +8,25 @@ export declare const WONDER_POINTS = 2;
 export declare const BASE_POINTS = 1;
 /** The size a city earns `BASE_POINTS` from (D2). */
 export declare const BASE_POINTS_FROM_SIZE = 3;
+/**
+ * What a Great Merchant's trade mission brings: `base` gold, and `multiplier` times what the rival city made of trade
+ *  over its last 8 turns. The rival city's trade alone came to about 40 gold in the harness's 250-turn games, worth
+ *  much less than a Great Engineer's hurry, so this makes it about 200 by the middle of the game.
+ */
+export declare const TRADE_MISSION: {
+  base: number;
+  multiplier: number;
+};
+/**
+ * What a golden age adds to each city, as a share of what its tiles and citizens make before any building's
+ *  modifier: half its shields, and a quarter of its science and of its tax. Civilization IV's shield a tile nearly
+ *  doubled these sets' cities' shields, as their tiles give fewer.
+ */
+export declare const GOLDEN_AGE_SHARES: {
+  production: number;
+  research: number;
+  gold: number;
+};
 /** How many turns a golden age lasts (D4). */
 export declare const GOLDEN_AGE_TURNS = 8;
 /** What each content, happy and unhappy citizen adds to the golden age meter a turn, in each city (§7). */

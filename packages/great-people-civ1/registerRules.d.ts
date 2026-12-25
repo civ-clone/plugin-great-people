@@ -35,11 +35,10 @@ export declare const improvementYields: GreatImprovementYield[];
  *  a tile becomes, and makes 2 shields, as each of the set's specialists makes 2 of its yield, earning Great Engineer
  *  points as they earn theirs. A Great Engineer adds 150 shields and 15 more for each of the city's size to its build
  *  (half Civilization V's, as these sets' Wonders cost about half its), never more than is left; a Great Merchant's trade mission
- *  brings the rival city's trade over its last 8 turns as gold.
+ *  brings 50 gold and 4 times the rival city's trade over its last 8 turns (`tradeMissionGold`).
  *
- * Golden ages (D3, D4, §7): 8 turns, and a shield more on each worked tile that gives one (Civilization IV's). A tile's
- *  own yields already take off Despotism's shield and halve for pollution (civ1-world's tile rules), and a celebrating
- *  city's rule works out the difference from them again, so the shield comes after both, whatever the government. The
+ * Golden ages (D3, D4, §7): 8 turns, adding half a city's shields and a quarter of its science and tax, as shares of
+ *  what its tiles and citizens make before any building's modifier (`goldenAgeYields`), as a Library's science is. The
  *  meter counts each city's citizens as Civilization's own happiness has them.
  *
  * A great person who joins a city adds three specialists' output (`joinedSpecialists`); each great improvement adds 3

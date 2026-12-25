@@ -1,7 +1,7 @@
 "use strict";
 // The add-on's numbers, which each set's glue uses unless it has its own. The harness reports on each.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GENERAL_AURA = exports.GENERAL_THRESHOLD = exports.GENERAL_POINTS = exports.METER_THRESHOLD = exports.METER_WEIGHTS = exports.GOLDEN_AGE_TURNS = exports.BASE_POINTS_FROM_SIZE = exports.BASE_POINTS = exports.WONDER_POINTS = exports.SPECIALISTS_COUNTED = exports.SPECIALIST_POINTS = void 0;
+exports.GENERAL_AURA = exports.GENERAL_THRESHOLD = exports.GENERAL_POINTS = exports.METER_THRESHOLD = exports.METER_WEIGHTS = exports.GOLDEN_AGE_TURNS = exports.GOLDEN_AGE_SHARES = exports.TRADE_MISSION = exports.BASE_POINTS_FROM_SIZE = exports.BASE_POINTS = exports.WONDER_POINTS = exports.SPECIALISTS_COUNTED = exports.SPECIALIST_POINTS = void 0;
 /** Points a turn for each specialist, of the kind it earns (D10). */
 exports.SPECIALIST_POINTS = 1;
 /** How many of a city's specialists count towards its points (D10). */
@@ -12,6 +12,22 @@ exports.WONDER_POINTS = 2;
 exports.BASE_POINTS = 1;
 /** The size a city earns `BASE_POINTS` from (D2). */
 exports.BASE_POINTS_FROM_SIZE = 3;
+/**
+ * What a Great Merchant's trade mission brings: `base` gold, and `multiplier` times what the rival city made of trade
+ *  over its last 8 turns. The rival city's trade alone came to about 40 gold in the harness's 250-turn games, worth
+ *  much less than a Great Engineer's hurry, so this makes it about 200 by the middle of the game.
+ */
+exports.TRADE_MISSION = { base: 50, multiplier: 4 };
+/**
+ * What a golden age adds to each city, as a share of what its tiles and citizens make before any building's
+ *  modifier: half its shields, and a quarter of its science and of its tax. Civilization IV's shield a tile nearly
+ *  doubled these sets' cities' shields, as their tiles give fewer.
+ */
+exports.GOLDEN_AGE_SHARES = {
+    production: 0.5,
+    research: 0.25,
+    gold: 0.25,
+};
 /** How many turns a golden age lasts (D4). */
 exports.GOLDEN_AGE_TURNS = 8;
 /** What each content, happy and unhappy citizen adds to the golden age meter a turn, in each city (§7). */

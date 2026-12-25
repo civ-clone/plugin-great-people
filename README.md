@@ -95,8 +95,8 @@ at once while its player researches something
 A Great Engineer in one of its player's cities can hurry what it is building (Shift+G): under both sets, 150 shields and
 15 more for each of the city's size, never more than is left. Several can hurry the same build. A Great Merchant beside a
 city of a rival at peace with its player (not at war, nor under a ceasefire alone) can go on a trade mission (Shift+G):
-its player gets as much gold as that city made in trade over its last 8 turns, with no trade route and no research. Each
-city's trade is recorded once a turn for it, and saved.
+its player gets 50 gold and 4 more for each trade that city made over its last 8 turns, with no trade route and no
+research, so even a new city is worth 50. Each city's trade is recorded once a turn for it, and saved.
 
 A computer player's Great Engineer goes to the city building the most it can hurry, a Wonder first, and hurries it. Its
 Great Merchant goes to the nearest rival city at peace it can reach, and goes on its mission there. Both walk out of the
@@ -158,9 +158,9 @@ stays its owner's. A great person whose improvement isn't built is kept.
 
 A computer player's great person (not a General) that has had nothing better to do for 10 turns in a row builds its
 great improvement on a free tile of the best city for its kind, or joins that city: of those it can reach, the one with
-most buildings that multiply what it adds, then the largest. For now the add-on has it join: it adds 6 or more whether
-or not a tile is worked, where an improvement adds 3 to a tile only while it is worked. The turns it has waited aren't
-saved: after a load it starts counting again.
+most buildings that multiply what it adds, then the largest. The add-on has it choose: it builds on a worked tile of
+that city where the improvement takes away no irrigation, farmland or mine (roads stay), and joins the city when there
+is none. The turns it has waited aren't saved: after a load it starts counting again.
 
 Workers are offered no irrigation, farmland, mine or fortress on a great improvement's tile where the sets'
 base-unit-action-rules has `CanImprove` (`canImproveOf` finds it, from the release that gives it). With an older one
@@ -169,9 +169,10 @@ they are still offered them, and one built there is taken off again.
 ## Golden ages
 
 Golden ages are [`base-golden-age`](https://github.com/civ-clone/base-golden-age). One lasts 8 turns, and while it is
-under way, each worked tile that gives a shield gives one more, as in Civilization IV. Under Civilization it comes after
-Despotism's penalty and pollution, and a celebrating city keeps it; under Civilization II it is a step after the
-government's penalty and pollution, before the floor. One started while another is under way makes it last longer.
+under way, each of its player's cities makes half as many shields again, and a quarter more science and tax, each rounded
+to the nearest: a share of what the city makes before buildings, as a Library's is. Under Civilization, buildings that
+multiply a city's whole tax or science (a Marketplace, a Bank, Copernicus' Observatory) multiply that quarter too. One
+started while another is under way makes it last longer.
 
 Great people start one with the Start golden age order (Shift+A), all on one tile: the first takes one, the next two,
 then three each time. A Great Artist counts as two and is used last, and a Great General can't take part. While one is

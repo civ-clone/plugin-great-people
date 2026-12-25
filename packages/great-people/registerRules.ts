@@ -25,8 +25,11 @@ import GoldenAgeStarted from '@civ-clone/base-golden-age/Rules/GoldenAgeStarted'
 import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
 import GreatPersonBorn from '@civ-clone/core-great-person/Rules/GreatPersonBorn';
 import EngineerSpecialist from './EngineerSpecialist';
+import Farmland from '@civ-clone/base-tile-improvement-farmland/Farmland';
 import GreatPersonHurried from '@civ-clone/base-unit-action-great-person/Rules/GreatPersonHurried';
 import GreatPersonTraded from '@civ-clone/base-unit-action-great-person/Rules/GreatPersonTraded';
+import Irrigation from '@civ-clone/base-tile-improvement-irrigation/Irrigation';
+import Mine from '@civ-clone/base-tile-improvement-mine/Mine';
 import Player from '@civ-clone/core-player/Player';
 import Rule from '@civ-clone/core-rule/Rule';
 import Tile from '@civ-clone/core-world/Tile';
@@ -120,7 +123,8 @@ export const vetoRules = (
  *  new units veterans (`joinRules`); each can build its kind's great tile improvement at once (`improveRules`,
  *  base-great-improvement), the General a Citadel, and workers aren't offered what it took the place of on its tile
  *  where the sets have base-unit-action-rules' `CanImprove` (`canImproveOf`; before, what they build there is taken
- *  off again); computer players do either with great people that have nothing better to do. Each great person is
+ *  off again); computer players build with a great person that has nothing better to do where that takes no farming
+ *  or mining away (`losesNothingOf`), and have it join a city otherwise. Each great person is
  *  given a real person's name when born (`nameGreatPerson`), which it keeps when it changes hands
  *  (`keepGreatPersonName`). The engine's listeners are told of each birth
  *  (`GREAT_PERSON_BORN`), of golden ages starting and ending, of each build hurried and trade mission's gold, and of
@@ -249,11 +253,28 @@ export const register = (game: Game): void => {
     hurry: true,
     trade: true,
     engineer: EngineerSpecialist,
-    settle: 'join',
+    settle: 'choose',
     multipliers: multipliersOf(game),
+    losesNothing: losesNothingOf(game),
     generals: true,
   });
 };
+
+/**
+ * Whether a great improvement on a tile takes nothing away, for computer players: whether it has no Irrigation,
+ *  Farmland or Mine, which a great improvement takes the place of (base-great-improvement). Roads and the like stay.
+ */
+export const losesNothingOf =
+  (game: Pick<Game, 'tileImprovements'>) =>
+  (tile: Tile): boolean =>
+    !game.tileImprovements
+      .getByTile(tile)
+      .some(
+        (improvement: TileImprovement): boolean =>
+          improvement instanceof Irrigation ||
+          improvement instanceof Farmland ||
+          improvement instanceof Mine
+      );
 
 /**
  * The buildings that multiply what a great person of each kind adds to a city, by class name, as both sets name them:

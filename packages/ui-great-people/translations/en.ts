@@ -85,7 +85,7 @@ i18next.addResources('en', 'default', {
     'A Great Engineer in one of its civilization’s cities, with moves left, adds shields to what the city is building, and is gone: how many depends on the game’s rules, but never more than are left to build. It can’t while the city builds nothing, or has nothing left to build. Several can hurry the same build.',
   'Civilopedia.name.TradeMission': 'Trade mission',
   'Civilopedia.text.TradeMission':
-    'A Great Merchant beside a city of a civilization at peace with its own, with moves left, brings its civilization gold, and is gone: as much as that city has made in trade over its last turns. It sets up no trade route, and gives no research. Not while the two are at war, or under a ceasefire alone.',
+    'A Great Merchant beside a city of a civilization at peace with its own, with moves left, brings its civilization gold, and is gone: 50, and more the more trade that city has made over its last turns. It sets up no trade route, and gives no research. Not while the two are at war, or under a ceasefire alone.',
   'Civilopedia.name.EngineerSpecialist': 'Engineer',
   'Civilopedia.text.EngineerSpecialist':
     'A citizen who works no tile can be an Engineer, making shields for the city, and great person points towards a Great Engineer. It comes after the other specialists as you change one, so a citizen taken off a tile is still an Entertainer.',
@@ -96,7 +96,7 @@ i18next.addResources('en', 'default', {
     '{{count, number}} Engineers',
   'Civilopedia.name.StartGoldenAge': 'Golden age',
   'Civilopedia.text.StartGoldenAge':
-    'Great people on one tile, with moves left, start a golden age together, and are gone: a Great Artist counts as two, and only as many as it takes are used, Great Artists last. A Great General can’t take part. A golden age adds to production while it lasts, and one started while another is on makes it last longer. Happy citizens fill a meter too, unhappy ones empty it, and a full meter starts a golden age of its own.',
+    'Great people on one tile, with moves left, start a golden age together, and are gone: a Great Artist counts as two, and only as many as it takes are used, Great Artists last. A Great General can’t take part. A golden age adds half to a city’s production, and a quarter to its science and tax, while it lasts, and one started while another is on makes it last longer. Happy citizens fill a meter too, unhappy ones empty it, and a full meter starts a golden age of its own.',
   'GoldenAge.title': 'Golden age',
   'GoldenAge.on': 'Golden age under way',
   'GoldenAge.left': 'Turns left',

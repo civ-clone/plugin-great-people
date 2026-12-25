@@ -4,7 +4,6 @@ import { JoinedSpecialist } from '@civ-clone/base-unit-action-great-person/join'
 import City from '@civ-clone/core-city/City';
 import Game from '@civ-clone/core-game/Game';
 import { MeterWeights } from '@civ-clone/base-golden-age/styles';
-import Priority from '@civ-clone/core-rule/Priority';
 import Unit from '@civ-clone/core-unit/Unit';
 import Yield from '@civ-clone/core-yield/Yield';
 /** The kind each of Civilization II's specialists earns points of, and the plugin's Engineer. */
@@ -18,12 +17,6 @@ export declare const wonders: WonderPoints[];
 export declare const citizensOf: (
   game: Pick<Game, 'cityGrowth' | 'playerGovernments' | 'specialists'>
 ) => (city: City, cityYields: Yield[]) => MeterWeights;
-/**
- * Where the golden age's shield goes among Civilization II's tile yield steps: after the government's penalty and
- *  pollution's halving, as in Civilization's tiles, and before the floor (§3). The pipeline has no step of its own for
- *  it, so it sits between the two steps' priorities.
- */
-export declare const goldenAgeTileStep: Priority;
 /**
  * What one of each kind's specialists makes under Civilization II's rules, for a great person who joins a city (three
  *  times this): an Entertainer's 2 luxuries, a Tax Collector's 3 gold and a Scientist's 3 research (civ2-city's
@@ -49,11 +42,11 @@ export declare const citadelDamageOf: (unit: Unit) => number;
  *  a tile becomes, and makes 2 shields, as each of the set's specialists makes 2 of its yield, earning Great Engineer
  *  points as they earn theirs. A Great Engineer adds 150 shields and 15 more for each of the city's size to its build
  *  (half Civilization V's, as these sets' Wonders cost about half its), never more than is left; a Great Merchant's trade mission
- *  brings the rival city's trade over its last 8 turns as gold.
+ *  brings 50 gold and 4 times the rival city's trade over its last 8 turns (`tradeMissionGold`).
  *
- * Golden ages (D3, D4, §7): 8 turns, and a shield more on each worked tile that gives one (Civilization IV's), after
- *  the government's penalty and pollution (`goldenAgeTileStep`). The meter counts each city's citizens as Civilization
- *  II's own staged happiness has them.
+ * Golden ages (D3, D4, §7): 8 turns, adding half a city's shields and a quarter of its science and tax, as shares of
+ *  what its tiles and citizens make before any building's modifier (`goldenAgeYields`), as a Library's science is. The
+ *  meter counts each city's citizens as Civilization II's own staged happiness has them.
  *
  * A great person who joins a city adds three specialists' output (`joinedSpecialists`); each great improvement adds 3
  *  of its yield to its tile (`improvementYields`), through the set's square steps like the tile's own; and a Citadel
