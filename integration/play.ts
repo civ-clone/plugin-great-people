@@ -835,9 +835,14 @@ const earned: { [source: string]: { [kind: string]: number } } = {},
         );
 
       // What the base points measure: the shields and trade of the set's own yields before modifiers, corruption and
-      //  waste, which a Wonder's trade (Civilization's Colossus) is among, as well as the tiles' and the Engineers'.
+      //  waste, which a Wonder's trade (Civilization's Colossus) is among, as well as the tiles' and the Engineers'. A
+      //  golden age's share is a modifier's, so it isn't counted.
       const [grossShields, grossTrade] = [Production, Trade].map((Type) =>
-        sum(cityYields.filter((cityYield) => cityYield.constructor === Type))
+        cityYields
+          .filter((cityYield) => cityYield.constructor === Type)
+          .flatMap((cityYield) => cityYield.values())
+          .filter(([, provider]) => provider !== GOLDEN_AGE)
+          .reduce((total, [value]) => total + value, 0)
       );
 
       baseChecks.push({
