@@ -146,8 +146,8 @@ With Culture ticked too (`great-people-culture`), a Great Artist in one of its p
 there instead (Shift+G): the city makes 6 more culture a turn for good for each (`GREAT_WORK_CULTURE`), as a plain yield,
 though it adds no luxuries. Great Works are saved with their city, pass to whoever takes it and are lost if it is
 destroyed, and the city screen's Great people section shows them with the joined great people. A computer player's
-Artist in one of its cities makes one there at the start of its turn, or joins the city where its unhappy citizens
-outweigh the others (as the golden age meter weighs them), rather than starting a golden age.
+Artist in one of its cities makes one there at the start of its turn, or joins the city where it is in civil disorder
+or its unhappy citizens outweigh the others (as the golden age meter weighs them), rather than starting a golden age.
 
 ## Great tile improvements
 

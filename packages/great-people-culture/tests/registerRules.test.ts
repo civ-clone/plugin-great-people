@@ -1,3 +1,4 @@
+import CivilDisorder from '@civ-clone/core-city-happiness/Rules/CivilDisorder';
 import { hasGreatWorks } from '@civ-clone/great-people/greatWorks';
 import {
   CreateGreatWorksWithGreatArtists,
@@ -167,6 +168,22 @@ describe('great-people-culture', (): void => {
       strategy.attempt(new BeforeTurn(player, player));
 
       expect(artist.destroyed()).to.equal(true);
+      expect(greatWorksIn(city, game)).to.equal(0);
+      expect(joinedTo(city, game)).to.eql({ GreatArtist: 1 });
+    });
+
+    it('should have an Artist join a city in civil disorder, whatever the meter makes of it', async (): Promise<void> => {
+      const { city, game, player } = await setUp((game: Game): void => {
+          withRules(() => 1)(game);
+          game.rules.register(new CivilDisorder(new Effect(() => true)));
+        }),
+        artist = artistIn(game, player, city.tile()),
+        strategy = new CreateGreatWorksWithGreatArtists(game);
+
+      expect(isUnhappy(city, game)).to.equal(true);
+
+      strategy.attempt(new BeforeTurn(player, player));
+
       expect(greatWorksIn(city, game)).to.equal(0);
       expect(joinedTo(city, game)).to.eql({ GreatArtist: 1 });
     });
