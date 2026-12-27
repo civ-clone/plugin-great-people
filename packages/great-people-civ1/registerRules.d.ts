@@ -13,7 +13,9 @@ export declare const wonders: WonderPoints[];
  * A city's content, happy and unhappy citizens, as Civilization's own happiness works them out from `cityYields`, its
  *  yields as the set's pass worked them out: for the golden age meter.
  */
-export declare const citizensOf: (game: Pick<Game, "cityGrowth" | "specialists">) => (city: City, cityYields: Yield[]) => MeterWeights;
+export declare const citizensOf: (
+  game: Pick<Game, 'cityGrowth' | 'specialists'>
+) => (city: City, cityYields: Yield[]) => MeterWeights;
 /**
  * What one of each kind's specialists makes under Civilization's rules, for a great person who joins a city (three
  *  times this): each of the set's specialists makes 2 of its yield (civ1-city), and so does the Engineer.

@@ -14,7 +14,9 @@ export declare const wonders: WonderPoints[];
  * A city's content, happy and unhappy citizens, as Civilization II's own staged happiness works them out from
  *  `cityYields`, its yields as the set's pass worked them out: for the golden age meter.
  */
-export declare const citizensOf: (game: Pick<Game, "cityGrowth" | "playerGovernments" | "specialists">) => (city: City, cityYields: Yield[]) => MeterWeights;
+export declare const citizensOf: (
+  game: Pick<Game, 'cityGrowth' | 'playerGovernments' | 'specialists'>
+) => (city: City, cityYields: Yield[]) => MeterWeights;
 /**
  * What one of each kind's specialists makes under Civilization II's rules, for a great person who joins a city (three
  *  times this): an Entertainer's 2 luxuries, a Tax Collector's 3 gold and a Scientist's 3 research (civ2-city's
