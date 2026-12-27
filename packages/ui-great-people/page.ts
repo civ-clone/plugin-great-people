@@ -9,6 +9,7 @@ import {
   drawIcon,
   drawImproveMark,
   drawImprovement,
+  drawGreatWorkMark,
   drawJoinMark,
   drawPoints,
   drawVeteran,
@@ -21,6 +22,7 @@ import {
   improveMark,
   improvementKinds,
   improvementSpriteOf,
+  greatWorkMark,
   joinMark,
   researchMark,
   spriteOf,
@@ -248,12 +250,24 @@ const kindCell = (kind: string) => [
   },
 ];
 
+// The Great Works row's first cell: its name with the Great Artist's icon, and a link to its Civilopedia page.
+const greatWorksCell = () => [
+  {
+    text: t('GreatPeople.greatWorks'),
+    picture: {
+      sprite: spriteOf('GreatArtist') ?? POINTS_SPRITE,
+      initial: Array.from(t('GreatPeople.greatWorks'))[0] ?? '?',
+    },
+    entry: { name: 'CreateGreatWork', kinds: ['concept'] },
+  },
+];
+
 /**
  * What the city screen's Great people section says of the great people who have joined `city`: a table of each kind,
  *  how many and what they add. Nothing for a city none has joined.
  */
 export const cityJoinedLines = (greatPeople: CityGreatPeople): ShownLine[] =>
-  (greatPeople.joined ?? []).length === 0
+  (greatPeople.joined ?? []).length === 0 && !greatPeople.greatWorks
     ? []
     : [
         {
@@ -264,11 +278,25 @@ export const cityJoinedLines = (greatPeople: CityGreatPeople): ShownLine[] =>
             t('GreatPeople.joinedCount'),
             t('GreatPeople.joinedAdds'),
           ],
-          rows: greatPeople.joined!.map(
-            ({ kind, count, yields, veterans = false }) => ({
-              cells: [kindCell(kind), count, yieldsCell(yields, veterans)],
-            })
-          ),
+          rows: [
+            ...(greatPeople.joined ?? []).map(
+              ({ kind, count, yields, veterans = false }) => ({
+                cells: [kindCell(kind), count, yieldsCell(yields, veterans)],
+              })
+            ),
+            // With Culture, the Great Works made there, which are no great people but are made by them.
+            ...(greatPeople.greatWorks
+              ? [
+                  {
+                    cells: [
+                      greatWorksCell(),
+                      greatPeople.greatWorks.count,
+                      yieldsCell(greatPeople.greatWorks.yields, false),
+                    ],
+                  },
+                ]
+              : []),
+          ],
         },
       ];
 
@@ -284,7 +312,8 @@ export const cityGreatPeopleLines = (city: City): ShownLine[] | null => {
   if (
     greatPeople === null ||
     (greatPeople.progresses.length === 0 &&
-      (greatPeople.joined ?? []).length === 0)
+      (greatPeople.joined ?? []).length === 0 &&
+      !greatPeople.greatWorks)
   ) {
     return null;
   }
@@ -508,6 +537,16 @@ export default (scope: GameScope): void => {
   scope.register(unitActionIcons, 'JoinAsGreatPerson', ({ unit }) => [
     { type: 'unit', unit, fortified: false, status: '' },
     { type: 'mark', mark: 'great-people-join' },
+  ]);
+  // G, as each other kind's own order: the Artist's, with Culture.
+  scope.register(unitActionKeys, 'CreateGreatWork', { key: 'G' });
+  scope.register(orderMarks, 'great-people-great-work', {
+    ...greatWorkMark,
+    drawn: { version: 'great-people-1', draw: drawGreatWorkMark },
+  });
+  scope.register(unitActionIcons, 'CreateGreatWork', ({ unit }) => [
+    { type: 'unit', unit, fortified: false, status: '' },
+    { type: 'mark', mark: 'great-people-great-work' },
   ]);
   scope.register(unitActionKeys, 'BuildGreatImprovement', { key: 'I' });
   scope.register(orderMarks, 'great-people-improve', {

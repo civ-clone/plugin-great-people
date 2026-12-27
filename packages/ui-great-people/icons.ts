@@ -500,6 +500,48 @@ export const drawImproveMark = (context: CanvasRenderingContext2D): void => {
   context.restore();
 };
 
+/** The mark the order to create a Great Work carries over the unit: a framed picture of a hill under the sun. */
+export const greatWorkMark = {
+  colours: { K: BADGE, W: SETTLE },
+  small: ['WWWWW...', 'WKKWW...', 'WKKKW...', 'WWWKW...', 'WWWWW...'],
+  large: [
+    'WWWWWWWW....',
+    'WKKKKKKW....',
+    'WKKKKWWW....',
+    'WKKKKKKW....',
+    'WKKWKKKW....',
+    'WKWWWKKW....',
+    'WWWWWWWW....',
+    'WWWWWWWW....',
+  ],
+};
+
+/** Draws the framed picture in a box one unit across, from its top left, as the 3D map's style draws its icons. */
+export const drawGreatWorkMark = (context: CanvasRenderingContext2D): void => {
+  context.save();
+  context.lineJoin = 'round';
+  context.fillStyle = SETTLE;
+  context.strokeStyle = BADGE;
+  context.lineWidth = 0.06;
+  context.beginPath();
+  context.rect(0.1, 0.16, 0.8, 0.68);
+  context.fill();
+  context.stroke();
+  context.fillStyle = BADGE;
+  context.fillRect(0.2, 0.26, 0.6, 0.48);
+  context.fillStyle = SETTLE;
+  context.beginPath();
+  context.moveTo(0.2, 0.74);
+  context.lineTo(0.42, 0.46);
+  context.lineTo(0.64, 0.74);
+  context.closePath();
+  context.fill();
+  context.beginPath();
+  context.arc(0.66, 0.38, 0.07, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+};
+
 /** The Great General's banner's colour, as its icon has it. */
 const BANNER = icons.GreatGeneral[1];
 

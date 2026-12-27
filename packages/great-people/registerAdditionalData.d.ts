@@ -40,12 +40,25 @@ export type CityGreatPeople = {
     kind: string;
     points: number;
   }[];
+  /** The great works made there (with Culture) and what they add together: left out where there are none. */
+  greatWorks?: {
+    count: number;
+    yields: {
+      yield: string;
+      value: number;
+    }[];
+  };
 };
 /** The great people who have joined `city`, by kind, and what each kind adds. */
 export declare const cityJoinedGreatPeople: (
   city: City,
   game?: Pick<Game, 'extension' | 'rules'>
 ) => CityJoinedGreatPeople[];
+/** The great works made in `city` and what they add, as a client shows them: nothing where there are none. */
+export declare const cityGreatWorksOf: (
+  city: City,
+  game?: Pick<Game, 'extension' | 'rules'>
+) => Pick<CityGreatPeople, 'greatWorks'>;
 /** `city`'s great people, as a client shows them, without working out its yields again. */
 export declare const cityGreatPeople: (
   city: City,

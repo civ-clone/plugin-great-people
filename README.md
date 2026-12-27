@@ -13,6 +13,7 @@ great tile improvement. Cities can have Engineers, a specialist who makes shield
 | `great-people-civ1`       | Civilization: what earns points (specialists, Wonders, size), Civilization IV's threshold and kind.        |
 | `great-people-civ2`       | Civilization II: the same, with its own specialists and Wonders.                                           |
 | `great-people-promotions` | With Promotions too: a joined Great General gives new units experience; battle experience earns Generals.  |
+| `great-people-culture`    | With Culture too: a Great Artist can make a Great Work in a city, adding 6 culture a turn there for good.  |
 | `ui-great-people`         | The page: the city screen's section, notices, the orders' keys and icons, the golden age's top bar, looks. |
 
 What a great person is, each city's progress and each player's count are
@@ -141,6 +142,13 @@ veterans instead, or, with Promotions ticked too, gives them enough experience f
 (`great-people-promotions`), never on top of a Barracks' veteran or experience. Joined great people are saved with their city, pass to whoever takes it and are lost if it
 is destroyed. The city screen's Great people section shows them, and what they add.
 
+With Culture ticked too (`great-people-culture`), a Great Artist in one of its player's cities can create a Great Work
+there instead (Shift+G): the city makes 6 more culture a turn for good for each (`GREAT_WORK_CULTURE`), as a plain yield,
+though it adds no luxuries. Great Works are saved with their city, pass to whoever takes it and are lost if it is
+destroyed, and the city screen's Great people section shows them with the joined great people. A computer player's
+Artist in one of its cities makes one there at the start of its turn, or joins the city where its unhappy citizens
+outweigh the others (as the golden age meter weighs them), rather than starting a golden age.
+
 ## Great tile improvements
 
 Each kind builds its own great improvement on its tile, at once, and is used up (Shift+I): a Great Scientist an
@@ -183,7 +191,7 @@ for each happy one, and takes 1 away for each unhappy one, as the set's own happ
 500, 250 more for each golden age it has started, and 1% more for each city beyond the first. A full meter empties and
 starts a golden age. It rests while a golden age is on, as Civilization V's does.
 
-A computer player's Great Artist starts one at once, and its other great people gather in one city until there are
+A computer player's Great Artist starts one at once (without Culture: see above), and its other great people gather in one city until there are
 enough of them.
 
 `core-great-person` also has Civilization V's way, where each kind has its own points and its own count, which a set can
