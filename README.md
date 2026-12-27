@@ -181,7 +181,7 @@ under way, great person points come in twice as fast.
 A player's cities also fill a meter, as in Civilization V: each turn, each city adds 0.2 for each content citizen and 1
 for each happy one, and takes 1 away for each unhappy one, as the set's own happiness counts them. The meter is full at
 500, 250 more for each golden age it has started, and 1% more for each city beyond the first. A full meter empties and
-starts a golden age.
+starts a golden age. It rests while a golden age is on, as Civilization V's does.
 
 A computer player's Great Artist starts one at once, and its other great people gather in one city until there are
 enough of them.

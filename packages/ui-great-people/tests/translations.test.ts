@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import i18next from 'i18next';
 import { kinds, points } from '@civ-clone/core-great-person/greatPeople';
+import { GOLDEN_AGE_SHARES } from '@civ-clone/great-people/numbers';
 
 describe('ui-great-people translations', (): void => {
   before(async (): Promise<void> => {
@@ -171,5 +172,30 @@ describe('ui-great-people translations', (): void => {
         );
       });
     });
+  });
+
+  it("says what a golden age adds, as the rules' numbers have it", (): void => {
+    // The notices say "by half" and "by a quarter": a change to the numbers needs new wording.
+    expect(GOLDEN_AGE_SHARES).to.eql({
+      production: 0.5,
+      research: 0.25,
+      gold: 0.25,
+    });
+    expect(
+      i18next.t('GoldenAge.started.body', {
+        count: 8,
+        lng: 'en',
+        ns: 'notification',
+      })
+    ).to.equal(
+      'A golden age has begun! For the next 8 turns, production is up by half, and science and gold by a quarter, in all your cities.'
+    );
+    expect(
+      i18next.t('GoldenAge.extended.body', {
+        count: 1,
+        lng: 'en',
+        ns: 'notification',
+      })
+    ).to.contain('1 turn longer, with production up by half');
   });
 });
