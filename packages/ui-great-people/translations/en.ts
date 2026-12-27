@@ -25,6 +25,8 @@ i18next.addResources('en', 'unit', {
   'Action.JoinAsGreatPerson.label': 'Join the city for good',
   'Action.BuildGreatImprovement.name': 'Great improvement',
   'Action.BuildGreatImprovement.label': 'Build a great improvement',
+  'Action.CreateGreatWork.name': 'Great Work',
+  'Action.CreateGreatWork.label': 'Create a Great Work',
 });
 
 // The great tile improvements, named where a tile's improvements are: the map's tooltip and the Civilopedia.
@@ -119,6 +121,10 @@ i18next.addResources('en', 'default', {
   'Civilopedia.name.JoinAsGreatPerson': 'Join the city',
   'Civilopedia.text.JoinAsGreatPerson':
     'A great person in one of its civilization’s cities, with moves left, joins it for good, and is gone. It adds what several of its kind’s specialists make, which the city’s buildings multiply as they do theirs, though it is no citizen, eats no food and works no tile; it earns no great person points. A Great General adds none of that, instead $t(Civilopedia.part.GreatGeneral.joins_{{joins}}). Joined great people stay with the city when it is taken, and are lost if it is destroyed.',
+  'Civilopedia.name.CreateGreatWork': 'Great Work',
+  'Civilopedia.text.CreateGreatWork':
+    'With Culture, a Great Artist in one of its civilization’s cities, with moves left, can create a Great Work there instead of joining it, and is gone. Each Great Work makes its city {{culture, number}} more culture a turn for good, though it adds no luxuries, as joining does. Great Works stay with the city when it is taken, and are lost if it is destroyed.',
+  'GreatPeople.greatWorks': 'Great Works',
   'Civilopedia.name.BuildGreatImprovement': 'Great improvement',
   'Civilopedia.text.BuildGreatImprovement':
     'A great person, with moves left, builds its kind’s great improvement on its tile at once, and is gone: a Great Scientist an Academy, a Great Engineer a Manufactory, a Great Merchant a Customs House, a Great Artist a Landmark and a Great General a Citadel. The tile must be land in its civilization’s territory, with no city and no great improvement on it already. It takes the place of the tile’s irrigation, farmland or mine, but not its road. It can be pillaged, as any improvement can.',
@@ -164,6 +170,9 @@ i18next.addResources('en', 'notification', {
   'GreatPeople.joined.title': '{{- city, cityName}}',
   'GreatPeople.joined.body':
     'A $t({{kind}}.name, { "defaultValue": "{{kind}}", "ns": "unit" }) has joined {{- city, cityName}} for good.',
+  'GreatPeople.greatWork.title': '{{- city, cityName}}',
+  'GreatPeople.greatWork.body':
+    'A Great Work has been created in {{- city, cityName}}, adding {{culture, number}} culture a turn for good.',
   'GreatPeople.improvementBuilt.title':
     '$t(Improvement.{{improvement}}.name, { "defaultValue": "{{improvement}}", "ns": "unit" })',
   'GreatPeople.improvementBuilt.body':

@@ -1,7 +1,7 @@
 "use strict";
 // The add-on's numbers, which each set's glue uses unless it has its own. The harness reports on each.
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.GENERAL_AURA = exports.GENERAL_THRESHOLD = exports.GENERAL_POINTS = exports.METER_THRESHOLD = exports.METER_WEIGHTS = exports.GOLDEN_AGE_TURNS = exports.GOLDEN_AGE_SHARES = exports.TRADE_MISSION = exports.BASE_POINTS_FROM_SIZE = exports.BASE_POINTS = exports.WONDER_POINTS = exports.SPECIALISTS_COUNTED = exports.SPECIALIST_POINTS = void 0;
+exports.GREAT_WORK_CULTURE = exports.GENERAL_AURA = exports.GENERAL_THRESHOLD = exports.GENERAL_POINTS = exports.METER_THRESHOLD = exports.METER_WEIGHTS = exports.GOLDEN_AGE_TURNS = exports.GOLDEN_AGE_SHARES = exports.TRADE_MISSION = exports.BASE_POINTS_FROM_SIZE = exports.BASE_POINTS = exports.WONDER_POINTS = exports.SPECIALISTS_COUNTED = exports.SPECIALIST_POINTS = void 0;
 /** Points a turn for each specialist, of the kind it earns (D10). */
 exports.SPECIALIST_POINTS = 1;
 /** How many of a city's specialists count towards its points (D10). */
@@ -51,4 +51,9 @@ exports.GENERAL_POINTS = { even: 1, cap: 3, defending: 1 };
 exports.GENERAL_THRESHOLD = { first: 10, step: 5, until: 50, after: 10 };
 /** How many tiles a Great General's aura reaches, and the share of attack or defence it gives a unit there. */
 exports.GENERAL_AURA = { range: 2, share: 0.15 };
+/**
+ * How much culture each Great Work adds to its city a turn, with Culture (`@civ-clone/great-people-culture`): what three
+ *  Entertainers' luxuries would be.
+ */
+exports.GREAT_WORK_CULTURE = 6;
 //# sourceMappingURL=numbers.js.map

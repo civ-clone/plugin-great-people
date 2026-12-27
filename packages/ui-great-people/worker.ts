@@ -20,7 +20,9 @@ import {
   GREAT_PERSON_JOINED,
   GREAT_PERSON_HURRIED,
   GREAT_PERSON_TRADED,
+  GREAT_WORK_CREATED,
 } from '@civ-clone/great-people/registerRules';
+import CreateGreatWork from '@civ-clone/base-unit-action-great-person/CreateGreatWork';
 import EngineerSpecialist from '@civ-clone/great-people/EngineerSpecialist';
 import GreatEngineer from '@civ-clone/core-great-person/GreatEngineer';
 import GreatMerchant from '@civ-clone/core-great-person/GreatMerchant';
@@ -37,8 +39,12 @@ import GreatScientist from '@civ-clone/core-great-person/GreatScientist';
 import Notification from '@civ-clone/ui-protocol/Notification';
 import { contribute } from '@civ-clone/ui-worker-client/contributions';
 import { greatPersonKinds } from '@civ-clone/core-great-person/GreatPersonKinds';
-import { GENERAL_AURA } from '@civ-clone/great-people/numbers';
+import {
+  GENERAL_AURA,
+  GREAT_WORK_CULTURE,
+} from '@civ-clone/great-people/numbers';
 import { generalsCountExperience } from '@civ-clone/great-people/generals';
+import { hasGreatWorks } from '@civ-clone/great-people/greatWorks';
 import { CivilopediaValues } from '@civ-clone/ui-protocol/civilopedia';
 
 /**
@@ -99,6 +105,9 @@ contribute('@civ-clone/ui-great-people', {
           ...(Kind === GreatMerchant ? [TradeMission] : []),
           ...(Kind === GreatGeneral ? [] : [StartGoldenAge]),
           JoinAsGreatPerson,
+          ...(Kind === GreatArtist && hasGreatWorks(game)
+            ? [CreateGreatWork]
+            : []),
           BuildGreatImprovement,
           ...improvementsBuiltBy
             .filter(([Builder]) => Builder === Kind)
@@ -121,6 +130,16 @@ contribute('@civ-clone/ui-great-people', {
       kind: 'tileImprovement',
       links: [Kind, BuildGreatImprovement],
     })),
+    ...(hasGreatWorks(game)
+      ? [
+          {
+            Item: CreateGreatWork,
+            kind: 'concept',
+            links: [GreatArtist],
+            values: { culture: GREAT_WORK_CULTURE },
+          },
+        ]
+      : []),
     { Item: CompleteResearch, kind: 'concept', links: [GreatScientist] },
     { Item: StartGoldenAge, kind: 'concept', links: [] },
     { Item: HurryBuild, kind: 'concept', links: [GreatEngineer] },
@@ -166,6 +185,17 @@ contribute('@civ-clone/ui-great-people', {
           ? new Notification(
               'GreatPeople.joined',
               { city, kind: Kind.name },
+              true
+            )
+          : null,
+    ],
+    [
+      GREAT_WORK_CREATED,
+      (ctx, player: Player, city: City) =>
+        ctx.view.owns(player)
+          ? new Notification(
+              'GreatPeople.greatWork',
+              { city, culture: GREAT_WORK_CULTURE },
               true
             )
           : null,

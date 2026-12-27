@@ -3,7 +3,8 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.register = exports.getAdditionalData = exports.unitGreatGeneralAura = exports.playerGoldenAge = exports.cityGreatPeople = exports.cityJoinedGreatPeople = void 0;
+exports.register = exports.getAdditionalData = exports.unitGreatGeneralAura = exports.playerGoldenAge = exports.cityGreatPeople = exports.cityGreatWorksOf = exports.cityJoinedGreatPeople = void 0;
+const greatWork_1 = require("@civ-clone/base-unit-action-great-person/greatWork");
 const AdditionalDataRegistry_1 = require("@civ-clone/core-data-object/AdditionalDataRegistry");
 const AdditionalData_1 = __importDefault(require("@civ-clone/core-data-object/AdditionalData"));
 const goldenAge_1 = require("@civ-clone/base-golden-age/goldenAge");
@@ -62,6 +63,22 @@ const cityJoinedGreatPeople = (city, game = defaultGame_1.defaultGame) => {
     });
 };
 exports.cityJoinedGreatPeople = cityJoinedGreatPeople;
+/** The great works made in `city` and what they add, as a client shows them: nothing where there are none. */
+const cityGreatWorksOf = (city, game = defaultGame_1.defaultGame) => {
+    const count = (0, greatWork_1.greatWorksIn)(city, game);
+    return count <= 0
+        ? {}
+        : {
+            greatWorks: {
+                count,
+                yields: (0, greatWork_1.greatWorkYields)(city, game).map((workYield) => ({
+                    yield: yieldNameOf(workYield),
+                    value: tenths(workYield.value()),
+                })),
+            },
+        };
+};
+exports.cityGreatWorksOf = cityGreatWorksOf;
 /** `city`'s great people, as a client shows them, without working out its yields again. */
 const cityGreatPeople = (city, game = defaultGame_1.defaultGame) => {
     var _a, _b;
@@ -75,6 +92,7 @@ const cityGreatPeople = (city, game = defaultGame_1.defaultGame) => {
             }))),
         })),
         joined: (0, exports.cityJoinedGreatPeople)(city, game),
+        ...(0, exports.cityGreatWorksOf)(city, game),
         perTurn: byMost(Object.entries((_b = (_a = game.extension(GreatPersonProgress_1.greatPersonProgress).getByCity(city)) === null || _a === void 0 ? void 0 : _a.banked()) !== null && _b !== void 0 ? _b : {}).map(([kind, value]) => ({ kind, points: tenths(value) }))),
     });
 };

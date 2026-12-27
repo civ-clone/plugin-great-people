@@ -13,6 +13,11 @@ export declare const GREAT_PERSON_BORN = 'great-people:born';
  *  it adds and whether it lengthened one.
  */
 export declare const GOLDEN_AGE_STARTED = 'great-people:golden-age-started';
+/**
+ * Told to the engine's listeners when a great work is made (with Culture, `@civ-clone/great-people-culture`): its player
+ *  and the city. Not the great person, used up by then.
+ */
+export declare const GREAT_WORK_CREATED = 'great-people:great-work-created';
 /** Told to the engine's listeners when a player's golden age ends: the player. */
 export declare const GOLDEN_AGE_ENDED = 'great-people:golden-age-ended';
 /**

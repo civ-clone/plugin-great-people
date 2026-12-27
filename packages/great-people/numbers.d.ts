@@ -68,3 +68,8 @@ export declare const GENERAL_AURA: {
   range: number;
   share: number;
 };
+/**
+ * How much culture each Great Work adds to its city a turn, with Culture (`@civ-clone/great-people-culture`): what three
+ *  Entertainers' luxuries would be.
+ */
+export declare const GREAT_WORK_CULTURE = 6;

@@ -57,6 +57,12 @@ export const GREAT_PERSON_BORN = 'great-people:born';
  */
 export const GOLDEN_AGE_STARTED = 'great-people:golden-age-started';
 
+/**
+ * Told to the engine's listeners when a great work is made (with Culture, `@civ-clone/great-people-culture`): its player
+ *  and the city. Not the great person, used up by then.
+ */
+export const GREAT_WORK_CREATED = 'great-people:great-work-created';
+
 /** Told to the engine's listeners when a player's golden age ends: the player. */
 export const GOLDEN_AGE_ENDED = 'great-people:golden-age-ended';
 

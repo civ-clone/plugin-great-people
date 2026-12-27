@@ -59,3 +59,9 @@ export const GENERAL_THRESHOLD = { first: 10, step: 5, until: 50, after: 10 };
 
 /** How many tiles a Great General's aura reaches, and the share of attack or defence it gives a unit there. */
 export const GENERAL_AURA = { range: 2, share: 0.15 };
+
+/**
+ * How much culture each Great Work adds to its city a turn, with Culture (`@civ-clone/great-people-culture`): what three
+ *  Entertainers' luxuries would be.
+ */
+export const GREAT_WORK_CULTURE = 6;

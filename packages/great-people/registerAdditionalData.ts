@@ -1,4 +1,8 @@
 import {
+  greatWorkYields,
+  greatWorksIn,
+} from '@civ-clone/base-unit-action-great-person/greatWork';
+import {
   AdditionalDataRegistry,
   instance as additionalDataRegistryInstance,
 } from '@civ-clone/core-data-object/AdditionalDataRegistry';
@@ -56,6 +60,11 @@ export type CityGreatPeople = {
   joined: CityJoinedGreatPeople[];
   /** What it banked at its last turn's start, by the kind's class name, the most first: none in civil disorder. */
   perTurn: { kind: string; points: number }[];
+  /** The great works made there (with Culture) and what they add together: left out where there are none. */
+  greatWorks?: {
+    count: number;
+    yields: { yield: string; value: number }[];
+  };
 };
 
 // The name the page knows a yield by: its group's class name, the class straight under `Yield` (`Gold`), not the name
@@ -121,6 +130,26 @@ export const cityJoinedGreatPeople = (
     });
 };
 
+/** The great works made in `city` and what they add, as a client shows them: nothing where there are none. */
+export const cityGreatWorksOf = (
+  city: City,
+  game: Pick<Game, 'extension' | 'rules'> = defaultGame
+): Pick<CityGreatPeople, 'greatWorks'> => {
+  const count = greatWorksIn(city, game);
+
+  return count <= 0
+    ? {}
+    : {
+        greatWorks: {
+          count,
+          yields: greatWorkYields(city, game).map((workYield: Yield) => ({
+            yield: yieldNameOf(workYield),
+            value: tenths(workYield.value()),
+          })),
+        },
+      };
+};
+
 /** `city`'s great people, as a client shows them, without working out its yields again. */
 export const cityGreatPeople = (
   city: City,
@@ -139,6 +168,7 @@ export const cityGreatPeople = (
     })
   ),
   joined: cityJoinedGreatPeople(city, game),
+  ...cityGreatWorksOf(city, game),
   perTurn: byMost(
     Object.entries(
       game.extension(greatPersonProgress).getByCity(city)?.banked() ?? {}

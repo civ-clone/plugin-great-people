@@ -1,0 +1,37 @@
+{
+  "name": "@civ-clone/great-people-culture",
+  "version": "0.1.0",
+  "description": "Great people with Culture, in a civ-clone game: a Great Artist can make a Great Work in one of its civilisation's cities, adding 6 culture a turn there for good, as well as joining the city. Computer players make one in a city that isn't unhappy, and join one that is. Part of any game that has both add-ons, and of no other.",
+  "main": "index.js",
+  "repository": "git@github.com:civ-clone/plugin-great-people.git",
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "keywords": [
+    "typescript",
+    "civilization",
+    "civ-clone-plugin"
+  ],
+  "civ-clone": {
+    "when": [
+      "@civ-clone/great-people",
+      "@civ-clone/culture"
+    ]
+  },
+  "peerDependencies": {
+    "@civ-clone/base-golden-age": "^0.1.1",
+    "@civ-clone/base-unit-action-great-person": "^0.1.1",
+    "@civ-clone/base-yield-culture": "^0.1.0",
+    "@civ-clone/core-city": "^0.1.28",
+    "@civ-clone/core-city-happiness": "^0.1.2",
+    "@civ-clone/core-game": "^0.1.20",
+    "@civ-clone/core-great-person": "^0.1.0",
+    "@civ-clone/core-player": "^0.1.10",
+    "@civ-clone/core-rule": "^0.1.13",
+    "@civ-clone/core-strategy": "^0.1.0",
+    "@civ-clone/core-strategy-ai-client": "^0.1.0",
+    "@civ-clone/core-unit": "^0.1.36",
+    "@civ-clone/core-yield": "^0.1.6",
+    "@civ-clone/culture": "^0.1.0",
+    "@civ-clone/great-people": "^0.1.6"
+  }
+}

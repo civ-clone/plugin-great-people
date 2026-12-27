@@ -36,7 +36,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.multipliersOf = exports.MULTIPLIERS = exports.losesNothingOf = exports.register = exports.vetoRules = exports.canImproveOf = exports.GREAT_IMPROVEMENT_BUILT = exports.GREAT_PERSON_JOINED = exports.GREAT_PERSON_TRADED = exports.GREAT_PERSON_HURRIED = exports.GOLDEN_AGE_ENDED = exports.GOLDEN_AGE_STARTED = exports.GREAT_PERSON_BORN = void 0;
+exports.multipliersOf = exports.MULTIPLIERS = exports.losesNothingOf = exports.register = exports.vetoRules = exports.canImproveOf = exports.GREAT_IMPROVEMENT_BUILT = exports.GREAT_PERSON_JOINED = exports.GREAT_PERSON_TRADED = exports.GREAT_PERSON_HURRIED = exports.GOLDEN_AGE_ENDED = exports.GREAT_WORK_CREATED = exports.GOLDEN_AGE_STARTED = exports.GREAT_PERSON_BORN = void 0;
 const GreatImprovementBuilt_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatImprovementBuilt"));
 const GreatPersonJoined_1 = __importDefault(require("@civ-clone/base-unit-action-great-person/Rules/GreatPersonJoined"));
 const Veteran_1 = __importDefault(require("@civ-clone/base-unit-improvement-veteran/UnitImprovements/Veteran"));
@@ -75,6 +75,11 @@ exports.GREAT_PERSON_BORN = 'great-people:born';
  *  it adds and whether it lengthened one.
  */
 exports.GOLDEN_AGE_STARTED = 'great-people:golden-age-started';
+/**
+ * Told to the engine's listeners when a great work is made (with Culture, `@civ-clone/great-people-culture`): its player
+ *  and the city. Not the great person, used up by then.
+ */
+exports.GREAT_WORK_CREATED = 'great-people:great-work-created';
 /** Told to the engine's listeners when a player's golden age ends: the player. */
 exports.GOLDEN_AGE_ENDED = 'great-people:golden-age-ended';
 /**
