@@ -92,6 +92,8 @@ type CityGreatPeople = {
     yields: { yield: string; value: number }[];
     veterans?: boolean;
   }[];
+  /** With Culture, the Great Works made there: left out where there are none. */
+  greatWorks?: { count: number; yields: { yield: string; value: number }[] };
 };
 
 const greatPeopleOf = (city: City): CityGreatPeople | null => {
