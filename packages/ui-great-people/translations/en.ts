@@ -96,7 +96,7 @@ i18next.addResources('en', 'default', {
     '{{count, number}} Engineers',
   'Civilopedia.name.StartGoldenAge': 'Golden age',
   'Civilopedia.text.StartGoldenAge':
-    'Great people on one tile, with moves left, start a golden age together, and are gone: a Great Artist counts as two, and only as many as it takes are used, Great Artists last. A Great General can’t take part. A golden age adds half to a city’s production, and a quarter to its science and tax, while it lasts, and one started while another is on makes it last longer. Happy citizens fill a meter too, unhappy ones empty it, and a full meter starts a golden age of its own.',
+    'Great people on one tile, with moves left, start a golden age together, and are gone: a Great Artist counts as two, and only as many as it takes are used, Great Artists last. A Great General can’t take part. A golden age adds half to a city’s production, and a quarter to its science and tax, while it lasts, and one started while another is on makes it last longer. Happy citizens fill a meter too, unhappy ones empty it, and a full meter starts a golden age of its own. The meter rests while a golden age is on.',
   'GoldenAge.title': 'Golden age',
   'GoldenAge.on': 'Golden age under way',
   'GoldenAge.left': 'Turns left',
@@ -104,6 +104,7 @@ i18next.addResources('en', 'default', {
   'GoldenAge.turnsLeft_other': '{{count, number}} turns',
   'GoldenAge.meter': 'Towards the next golden age',
   'GoldenAge.meterOf': '{{points, number}} / {{threshold, number}}',
+  'GoldenAge.resting': '{{meter}}, resting until this golden age ends',
   'GoldenAge.percent':
     '{{value, number(style: percent; maximumFractionDigits: 0)}}',
   'GoldenAge.number': '{{value, number}}',
@@ -175,14 +176,15 @@ i18next.addResources('en', 'notification', {
   'GreatPeople.built.Citadel': 'A Citadel has been built.',
   'GoldenAge.started.title': 'A golden age',
   'GoldenAge.started.body_one':
-    'A golden age has begun, and lasts {{count, number}} turn.',
+    'A golden age has begun! For the next {{count, number}} turn, production is up by half, and science and gold by a quarter, in all your cities.',
   'GoldenAge.started.body_other':
-    'A golden age has begun, and lasts {{count, number}} turns.',
+    'A golden age has begun! For the next {{count, number}} turns, production is up by half, and science and gold by a quarter, in all your cities.',
   'GoldenAge.extended.title': 'A golden age',
   'GoldenAge.extended.body_one':
-    'The golden age lasts {{count, number}} turn longer.',
+    'The golden age lasts {{count, number}} turn longer, with production up by half, and science and gold by a quarter, in all your cities.',
   'GoldenAge.extended.body_other':
-    'The golden age lasts {{count, number}} turns longer.',
+    'The golden age lasts {{count, number}} turns longer, with production up by half, and science and gold by a quarter, in all your cities.',
   'GoldenAge.ended.title': 'A golden age',
-  'GoldenAge.ended.body': 'The golden age is over.',
+  'GoldenAge.ended.body':
+    'The golden age is over: production, science and gold are back to normal.',
 });

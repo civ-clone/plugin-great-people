@@ -210,7 +210,16 @@ export const goldenAgePill: PlayerStat['pill'] = ({ player }) => {
               ],
             ] as [string, string][])
           : []),
-        [t('GoldenAge.meter'), meterText],
+        [
+          t('GoldenAge.meter'),
+          active
+            ? // Shown as text, so the meter's "/" is left as it is.
+              t('GoldenAge.resting', {
+                meter: meterText,
+                interpolation: { escapeValue: false },
+              })
+            : meterText,
+        ],
         [t('GoldenAge.fromGreatPeople'), number(fromGreatPeople)],
         [t('GoldenAge.fromMeter'), number(fromMeter)],
       ],
