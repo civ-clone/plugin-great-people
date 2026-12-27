@@ -31,6 +31,6 @@
     "@civ-clone/core-unit": "^0.1.36",
     "@civ-clone/core-yield": "^0.1.6",
     "@civ-clone/culture": "^0.1.0",
-    "@civ-clone/great-people": "^0.1.5"
+    "@civ-clone/great-people": "^0.1.6"
   }
 }

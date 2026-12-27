@@ -20,6 +20,7 @@ import Strategy from '@civ-clone/core-strategy/Strategy';
 import Unit from '@civ-clone/core-unit/Unit';
 import { GREAT_WORK_CREATED } from '@civ-clone/great-people/registerRules';
 import { defaultGame } from '@civ-clone/core-game/defaultGame';
+import { greatWorksOffered } from '@civ-clone/great-people/greatWorks';
 
 /** What the rules read of a game. */
 export type GreatPeopleCultureGame = CreateGreatWorksGame &
@@ -35,6 +36,7 @@ export const register = (game: GreatPeopleCultureGame): void => {
   const prefix = 'great-people-culture',
     strategy = new CreateGreatWorksWithGreatArtists(game);
 
+  greatWorksOffered(game);
   registerGreatWorks(game, { prefix });
 
   game.rules.register(

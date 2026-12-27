@@ -1,3 +1,4 @@
+import { hasGreatWorks } from '@civ-clone/great-people/greatWorks';
 import {
   CreateGreatWorksWithGreatArtists,
   isUnhappy,
@@ -85,6 +86,10 @@ describe('great-people-culture', (): void => {
   it('should offer a Great Artist in its city a Great Work, adding 6 culture there a turn for each, without joining it', async (): Promise<void> => {
     const { city, game, player } = await setUp(withRules()),
       told: [Player, City][] = [];
+
+    // The page asks this before it offers the order or its Civilopedia page.
+    expect(hasGreatWorks(game)).to.equal(true);
+    expect(hasGreatWorks({})).to.equal(false);
 
     game.engine.on(GREAT_WORK_CREATED, (who: Player, where: City) =>
       told.push([who, where])

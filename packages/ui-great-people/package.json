@@ -31,7 +31,7 @@
     "@civ-clone/core-tile-improvement": "^0.1.6",
     "@civ-clone/core-unit": "^0.1.37",
     "@civ-clone/core-world": "^0.1.27",
-    "@civ-clone/great-people": "^0.1.0",
+    "@civ-clone/great-people": "^0.1.6",
     "@civ-clone/ui-assets": "*",
     "@civ-clone/ui-client": "*",
     "@civ-clone/ui-component-progress-bar": "*",

@@ -274,7 +274,12 @@ export const cityJoinedLines = (greatPeople: CityGreatPeople): ShownLine[] =>
     : [
         {
           kind: 'table',
-          label: t('GreatPeople.joined'),
+          // Great Works alone are no great people who have joined.
+          label: t(
+            (greatPeople.joined ?? []).length === 0
+              ? 'GreatPeople.greatWorks'
+              : 'GreatPeople.joined'
+          ),
           columns: [
             t('GreatPeople.joinedKind'),
             t('GreatPeople.joinedCount'),

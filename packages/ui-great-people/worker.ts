@@ -44,14 +44,8 @@ import {
   GREAT_WORK_CULTURE,
 } from '@civ-clone/great-people/numbers';
 import { generalsCountExperience } from '@civ-clone/great-people/generals';
+import { hasGreatWorks } from '@civ-clone/great-people/greatWorks';
 import { CivilopediaValues } from '@civ-clone/ui-protocol/civilopedia';
-
-/**
- * Whether Great Artists can make Great Works in `game`: with Culture, whose glue with Great people registers them (and
- *  their record's class).
- */
-export const hasGreatWorks = (game: Game): boolean =>
-  game.classes.has('CityGreatWorks');
 
 /**
  * What the Great General's pages say of the game's rules: where its points come from (`points`: battles, or their

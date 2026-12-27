@@ -16,6 +16,7 @@ const Priority_1 = __importDefault(require("@civ-clone/core-rule/Priority"));
 const Priority_2 = __importDefault(require("@civ-clone/core-strategy/Rules/Priority"));
 const registerRules_1 = require("@civ-clone/great-people/registerRules");
 const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
+const greatWorks_1 = require("@civ-clone/great-people/greatWorks");
 /**
  * The rules of a game with both Great people and Culture, in `game`: a Great Artist can make a Great Work in one of its
  *  player's cities (`CreateGreatWork`), as well as join it, adding `GREAT_WORK_CULTURE` culture there a turn for good;
@@ -24,6 +25,7 @@ const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
  */
 const register = (game) => {
     const prefix = 'great-people-culture', strategy = new CreateGreatWorksWithGreatArtists_1.default(game);
+    (0, greatWorks_1.greatWorksOffered)(game);
     (0, greatWork_1.registerGreatWorks)(game, { prefix });
     game.rules.register((0, greatWork_1.greatWorkYieldOf)(Culture_1.default, numbers_1.GREAT_WORK_CULTURE, { prefix }), new GreatWorkCreated_1.default(`${prefix}:great-work/created/tell`, new Effect_1.default((unit, city) => {
         game.engine.emit(registerRules_1.GREAT_WORK_CREATED, unit.player(), city);

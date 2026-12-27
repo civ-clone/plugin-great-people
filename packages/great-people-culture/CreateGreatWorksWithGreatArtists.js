@@ -22,7 +22,9 @@ const isUnhappy = (city, game) => game.rules
 exports.isUnhappy = isUnhappy;
 const offered = (unit, Type) => {
     var _a;
-    return (_a = unit.actions(unit.tile()).find((action) => action instanceof Type)) !== null && _a !== void 0 ? _a : null;
+    return (_a = unit
+        .actions(unit.tile())
+        .find((action) => action instanceof Type)) !== null && _a !== void 0 ? _a : null;
 };
 /**
  * A computer player's Great Artist in one of its cities makes a Great Work there at the start of its turn, or joins the
