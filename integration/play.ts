@@ -506,6 +506,7 @@ const knobs = (): void => {
         (rule) =>
           rule.id() === 'great-people:unit/battle-fought/great-general-points'
       );
+
   defaultGame.rules.register(
     new TurnStart(
       new Effect((player: Player): void => {
