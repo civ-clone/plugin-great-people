@@ -10,6 +10,7 @@ import BuildGreatImprovement from '@civ-clone/base-unit-action-great-person/Buil
 import City from '@civ-clone/core-city/City';
 import JoinAsGreatPerson from '@civ-clone/base-unit-action-great-person/JoinAsGreatPerson';
 import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
 import TileImprovement from '@civ-clone/core-tile-improvement/TileImprovement';
 import CompleteResearch from '@civ-clone/base-unit-action-great-person/CompleteResearch';
 import {
@@ -37,13 +38,19 @@ import GreatArtist from '@civ-clone/core-great-person/GreatArtist';
 import GreatGeneral from '@civ-clone/core-great-person/GreatGeneral';
 import GreatScientist from '@civ-clone/core-great-person/GreatScientist';
 import Notification from '@civ-clone/ui-protocol/Notification';
-import { contribute } from '@civ-clone/ui-worker-client/contributions';
+import {
+  TileChanges,
+  contribute,
+} from '@civ-clone/ui-worker-client/contributions';
 import { greatPersonKinds } from '@civ-clone/core-great-person/GreatPersonKinds';
 import {
   GENERAL_AURA,
   GREAT_WORK_CULTURE,
 } from '@civ-clone/great-people/numbers';
-import { generalsCountExperience } from '@civ-clone/great-people/generals';
+import {
+  auraTiles,
+  generalsCountExperience,
+} from '@civ-clone/great-people/generals';
 import { hasGreatWorks } from '@civ-clone/great-people/greatWorks';
 import { CivilopediaValues } from '@civ-clone/ui-protocol/civilopedia';
 
@@ -63,9 +70,42 @@ export const generalValues = (game: Game): CivilopediaValues => {
   };
 };
 
+// A Great General who comes, goes or changes hands changes the aura of the units near, with nothing else to send them
+//  again: only its own player's, and only they are sent them. Any other unit changes nothing (`auraTiles`).
+const auraChanges: TileChanges[] = [
+  ...['unit:created', 'unit:destroyed'].map(
+    (event): TileChanges => [
+      event,
+      (viewer, unit: Unit): Tile[] =>
+        viewer.owns(unit.player())
+          ? auraTiles(unit, unit.player(), [unit.tile()])
+          : [],
+      { ours: true },
+    ]
+  ),
+  [
+    'unit:moved',
+    (viewer, unit: Unit, action: { from(): Tile; to(): Tile }): Tile[] =>
+      // An order carried out where it stands, such as Fortify, is a move too.
+      viewer.owns(unit.player()) && action.from() !== action.to()
+        ? auraTiles(unit, unit.player(), [action.from(), action.to()])
+        : [],
+    { ours: true },
+  ],
+  // Both the player it has gone to and the one it has left.
+  [
+    'unit:transferred',
+    (viewer, unit: Unit, player: Player, previousPlayer: Player): Tile[] =>
+      [player, previousPlayer]
+        .filter((owner) => viewer.owns(owner))
+        .flatMap((owner) => auraTiles(unit, owner, [unit.tile()])),
+    { ours: true },
+  ],
+];
+
 // Great people's worker part, in a game that has the add-on:
 //  - a city's great people (`greatPeople`) are its own player's: no one else is sent them, nor a unit's Great
-//    General's aura (`greatGeneralAura`);
+//    General's aura (`greatGeneralAura`), which is kept up to date as Generals come and go (`auraChanges`);
 //  - a player is told when a great person is born in one of their cities, or a Great General of their victories, and
 //    opening the notice goes to it;
 //  - a player's golden age and meter (`goldenAge`) are theirs alone, for the top bar;
@@ -91,6 +131,7 @@ const improvementsBuiltBy: [typeof GreatPerson, typeof TileImprovement][] = [
 contribute('@civ-clone/ui-great-people', {
   ownerOnly: { City: ['greatPeople'], Unit: ['greatGeneralAura'] },
   playerKeys: ['goldenAge'],
+  tilesChangedBy: auraChanges,
   civilopedia: (game: Game) => [
     ...game
       .extension(greatPersonKinds)

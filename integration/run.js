@@ -464,18 +464,14 @@ const check = (what, holds, detail = '') => {
             ).length
           }; counted at ${battleFought ? 'BattleFought' : 'Defeated'}`
         );
+        // At both, so that a set whose `Attack` never processes `BattleFought` loses nothing: each battle counts once.
         check(
           `${set} seed ${seed} ${scenario}: battles are counted ${
-            battleFought
-              ? 'at BattleFought'
-              : 'before any of the set’s Defeated rules'
-          }`,
-          battleFought
-            ? !defeatedOrder.includes(
-                'great-people:unit/defeated/great-general-points'
-              )
-            : defeatedOrder[0] ===
-                'great-people:unit/defeated/great-general-points',
+            battleFought === null ? '' : 'at BattleFought, and '
+          }before any of the set’s Defeated rules`,
+          battleFought !== false &&
+            defeatedOrder[0] ===
+              'great-people:unit/defeated/great-general-points',
           JSON.stringify(defeatedOrder)
         );
         check(

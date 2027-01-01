@@ -437,7 +437,8 @@ const AURA = 'great-people:unit/strength/great-general-aura',
   generalTurns = { atWar: 0, withStack: 0 };
 
 let defeatedOrder: string[] = [],
-  battleFought = false;
+  // `null` where the sets' `Attack` has no `BattleFought`.
+  battleFought: boolean | null = null;
 
 let atSave: any = null,
   atLoad: any = null,
@@ -494,7 +495,18 @@ const knobs = (): void => {
   defeatedOrder = defaultGame.rules
     .get(Defeated)
     .map((rule) => rule.id() ?? '?');
-  battleFought = battleFoughtOf() !== null;
+
+  const BattleFought = battleFoughtOf();
+
+  battleFought =
+    BattleFought &&
+    defaultGame.rules
+      .get(BattleFought)
+      .some(
+        (rule) =>
+          rule.id() === 'great-people:unit/battle-fought/great-general-points'
+      );
+
   defaultGame.rules.register(
     new TurnStart(
       new Effect((player: Player): void => {
