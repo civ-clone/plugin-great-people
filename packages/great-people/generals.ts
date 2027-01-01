@@ -13,6 +13,7 @@ import BattleStrength from '@civ-clone/base-unit-action-attack/Rules/BattleStren
 import Game from '@civ-clone/core-game/Game';
 import GreatGeneral from '@civ-clone/core-great-person/GreatGeneral';
 import GreatGeneralAuraRange from '@civ-clone/base-great-general/Rules/GreatGeneralAuraRange';
+import GreatPerson from '@civ-clone/core-great-person/GreatPerson';
 import Player from '@civ-clone/core-player/Player';
 import Tile from '@civ-clone/core-world/Tile';
 import Unit from '@civ-clone/core-unit/Unit';
@@ -135,9 +136,10 @@ export const registerGenerals = (
 };
 
 /**
- * The tiles of `player`'s units whose aura `unit` changes by coming to, or going from, any of `tiles`: those within the
- *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them). None where `unit` is no Great
- *  General, so it costs nothing to ask of every unit's move, nor where no rule gives it a range.
+ * The tiles of `player`'s units whose aura `unit` may change by coming to, or going from, any of `tiles`: those within the
+ *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them), but for great people, who never have
+ *  one. None where `unit` is no Great General, so it costs nothing to ask of every unit's move, nor where no rule gives
+ *  it a range.
  */
 export const auraTiles = (
   unit: Unit,
@@ -166,7 +168,7 @@ export const auraTiles = (
         .getByPlayer(player)
         .filter(
           (other: Unit): boolean =>
-            other !== unit &&
+            !(other instanceof GreatPerson) &&
             tiles.some(
               (tile: Tile): boolean => stepsBetween(tile, other.tile()) <= range
             )

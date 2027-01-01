@@ -64,6 +64,7 @@ const field = async () => {
     game,
     general,
     other,
+    place,
     player,
     soldiers,
     world,
@@ -128,13 +129,16 @@ describe("great-people: the tiles a Great General's coming and going changes", (
     expect(count()).to.equal(1);
   });
 
-  it('should have only tiles with units of the player asked about, and none for any other unit', async (): Promise<void> => {
-    const { game, general, other, player, soldiers } = await field(),
+  it('should have only tiles with units of the player asked about that can have an aura, and none for any other unit', async (): Promise<void> => {
+    const { game, general, other, place, player, soldiers } = await field(),
       here = [general.tile()];
 
     soldiers.forEach((unit) => game.units.unregister(unit));
 
-    // The General alone on his side: the other side's soldiers are nothing to him, until he changes hands.
+    // Another great person, who never has an aura.
+    place(GreatGeneral, player, general.tile());
+
+    // None of his own side's to lead: the other side's soldiers are nothing to him, until he changes hands.
     expect(auraTiles(general, player, here, game)).to.eql([]);
     expect(auraTiles(general, other, here, game)).to.have.length(25);
     expect(auraTiles(soldiers[0], other, here, game)).to.eql([]);

@@ -86,7 +86,8 @@ const auraChanges: TileChanges[] = [
   [
     'unit:moved',
     (viewer, unit: Unit, action: { from(): Tile; to(): Tile }): Tile[] =>
-      viewer.owns(unit.player())
+      // An order carried out where it stands, such as Fortify, is a move too.
+      viewer.owns(unit.player()) && action.from() !== action.to()
         ? auraTiles(unit, unit.player(), [action.from(), action.to()])
         : [],
     { ours: true },

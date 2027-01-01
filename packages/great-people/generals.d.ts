@@ -62,9 +62,10 @@ export declare const registerGenerals: (
   }
 ) => void;
 /**
- * The tiles of `player`'s units whose aura `unit` changes by coming to, or going from, any of `tiles`: those within the
- *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them). None where `unit` is no Great
- *  General, so it costs nothing to ask of every unit's move, nor where no rule gives it a range.
+ * The tiles of `player`'s units whose aura `unit` may change by coming to, or going from, any of `tiles`: those within the
+ *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them), but for great people, who never have
+ *  one. None where `unit` is no Great General, so it costs nothing to ask of every unit's move, nor where no rule gives
+ *  it a range.
  */
 export declare const auraTiles: (
   unit: Unit,
