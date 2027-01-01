@@ -6,11 +6,18 @@ import {
   BattleStrengths,
   attackStrengths,
   registerGreatGenerals,
+  stepsBetween,
 } from '@civ-clone/base-great-general/greatGenerals';
 import { GENERAL_AURA, GENERAL_POINTS, GENERAL_THRESHOLD } from './numbers';
 import BattleStrength from '@civ-clone/base-unit-action-attack/Rules/BattleStrength';
 import Game from '@civ-clone/core-game/Game';
+import GreatGeneral from '@civ-clone/core-great-person/GreatGeneral';
+import GreatGeneralAuraRange from '@civ-clone/base-great-general/Rules/GreatGeneralAuraRange';
+import Player from '@civ-clone/core-player/Player';
+import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
 import UnitTrait from '@civ-clone/core-unit/UnitTrait';
+import { defaultGame } from '@civ-clone/core-game/defaultGame';
 
 type TraitType = typeof UnitTrait;
 
@@ -125,4 +132,46 @@ export const registerGenerals = (
     threshold: GENERAL_THRESHOLD,
     aura: GENERAL_AURA,
   });
+};
+
+/**
+ * The tiles of `player`'s units whose aura `unit` changes by coming to, or going from, any of `tiles`: those within the
+ *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them). None where `unit` is no Great
+ *  General, so it costs nothing to ask of every unit's move, nor where no rule gives it a range.
+ */
+export const auraTiles = (
+  unit: Unit,
+  player: Player,
+  tiles: Tile[],
+  game: Pick<Game, 'rules' | 'units'> = defaultGame
+): Tile[] => {
+  if (!(unit instanceof GreatGeneral)) {
+    return [];
+  }
+
+  const range = game.rules
+    .process(GreatGeneralAuraRange, unit)
+    .find(
+      (answer: unknown): answer is number =>
+        typeof answer === 'number' && answer >= 0
+    );
+
+  if (range === undefined) {
+    return [];
+  }
+
+  return [
+    ...new Set(
+      game.units
+        .getByPlayer(player)
+        .filter(
+          (other: Unit): boolean =>
+            other !== unit &&
+            tiles.some(
+              (tile: Tile): boolean => stepsBetween(tile, other.tile()) <= range
+            )
+        )
+        .map((other: Unit): Tile => other.tile())
+    ),
+  ];
 };

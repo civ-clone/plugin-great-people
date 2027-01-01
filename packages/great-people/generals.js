@@ -36,13 +36,16 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.registerGenerals = exports.generalsCountExperience = exports.generalsFromExperience = exports.givenBattleStrengthsOf = exports.battleStrengthsOf = exports.useBattleStrengths = exports.greatPersonTraitsOf = exports.battleFoughtOf = void 0;
+exports.auraTiles = exports.registerGenerals = exports.generalsCountExperience = exports.generalsFromExperience = exports.givenBattleStrengthsOf = exports.battleStrengthsOf = exports.useBattleStrengths = exports.greatPersonTraitsOf = exports.battleFoughtOf = void 0;
 const attackModule = __importStar(require("@civ-clone/base-unit-action-attack/Attack"));
 const bribeModule = __importStar(require("@civ-clone/base-unit-action-bribe-unit/BribeUnit"));
 const orderCriteria = __importStar(require("@civ-clone/base-unit-action-rules/lib/criteria/orders"));
 const greatGenerals_1 = require("@civ-clone/base-great-general/greatGenerals");
 const numbers_1 = require("./numbers");
 const BattleStrength_1 = __importDefault(require("@civ-clone/base-unit-action-attack/Rules/BattleStrength"));
+const GreatGeneral_1 = __importDefault(require("@civ-clone/core-great-person/GreatGeneral"));
+const GreatGeneralAuraRange_1 = __importDefault(require("@civ-clone/base-great-general/Rules/GreatGeneralAuraRange"));
+const defaultGame_1 = require("@civ-clone/core-game/defaultGame");
 /** The function exported as `name` from `module`, or `null`: for a module every release has, so nothing is imported an older one lacks. */
 const exported = (module, name) => {
     const value = module[name];
@@ -129,4 +132,28 @@ const registerGenerals = (game, { BattleFought = (0, exports.battleFoughtOf)(), 
     });
 };
 exports.registerGenerals = registerGenerals;
+/**
+ * The tiles of `player`'s units whose aura `unit` changes by coming to, or going from, any of `tiles`: those within the
+ *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them). None where `unit` is no Great
+ *  General, so it costs nothing to ask of every unit's move, nor where no rule gives it a range.
+ */
+const auraTiles = (unit, player, tiles, game = defaultGame_1.defaultGame) => {
+    if (!(unit instanceof GreatGeneral_1.default)) {
+        return [];
+    }
+    const range = game.rules
+        .process(GreatGeneralAuraRange_1.default, unit)
+        .find((answer) => typeof answer === 'number' && answer >= 0);
+    if (range === undefined) {
+        return [];
+    }
+    return [
+        ...new Set(game.units
+            .getByPlayer(player)
+            .filter((other) => other !== unit &&
+            tiles.some((tile) => (0, greatGenerals_1.stepsBetween)(tile, other.tile()) <= range))
+            .map((other) => other.tile())),
+    ];
+};
+exports.auraTiles = auraTiles;
 //# sourceMappingURL=generals.js.map

@@ -3,6 +3,9 @@ import {
   BattleStrengths,
 } from '@civ-clone/base-great-general/greatGenerals';
 import Game from '@civ-clone/core-game/Game';
+import Player from '@civ-clone/core-player/Player';
+import Tile from '@civ-clone/core-world/Tile';
+import Unit from '@civ-clone/core-unit/Unit';
 import UnitTrait from '@civ-clone/core-unit/UnitTrait';
 type TraitType = typeof UnitTrait;
 /**
@@ -58,4 +61,15 @@ export declare const registerGenerals: (
     BattleFought?: BattleFoughtType | null;
   }
 ) => void;
+/**
+ * The tiles of `player`'s units whose aura `unit` changes by coming to, or going from, any of `tiles`: those within the
+ *  aura's range of one (`GreatGeneralAuraRange`, in moves, as `auraOf` counts them). None where `unit` is no Great
+ *  General, so it costs nothing to ask of every unit's move, nor where no rule gives it a range.
+ */
+export declare const auraTiles: (
+  unit: Unit,
+  player: Player,
+  tiles: Tile[],
+  game?: Pick<Game, 'rules' | 'units'>
+) => Tile[];
 export {};
