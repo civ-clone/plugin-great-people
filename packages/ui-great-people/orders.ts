@@ -86,8 +86,10 @@ export type GreatPeopleOrder = keyof typeof greatPeopleOrderTable;
 /**
  * The keys and the pictures of great people's orders. A game with great people of its own, which can't have the add-on
  *  too, names those of its actions that do much the same in `named`, and has the rest by the add-on's names.
+ *  Each name can be given once, and not one the page has a key or a picture for already. What's asked before one is given
+ *  (`researchPrompt`) is the game's own to add.
  */
-export const greatPeopleOrders = (
+const greatPeopleOrders = (
   scope: GameScope,
   named: { [order in GreatPeopleOrder]?: string } = {}
 ): void =>
