@@ -21,6 +21,9 @@ What a great person is, each city's progress and each player's count are
 build, a trade mission, starting a golden age, joining a city and building a great improvement) and what a great person
 is as a unit are [`base-unit-action-great-person`](https://github.com/civ-clone/base-unit-action-great-person).
 
+A game with great people of its own can give them these orders' keys and pictures: `greatPeopleOrders` in
+`ui-great-people/orders`, with the names of its actions.
+
 ## How a city earns points
 
 Each turn, as its yields are worked out, a city earns:
