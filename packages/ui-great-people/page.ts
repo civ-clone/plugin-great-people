@@ -4,40 +4,22 @@ import {
   VETERAN_SPRITE,
   SIZE,
   drawGoldenAge,
-  drawGoldenAgeMark,
-  drawHurryMark,
   drawIcon,
-  drawImproveMark,
   drawImprovement,
-  drawGreatWorkMark,
-  drawJoinMark,
   drawPoints,
   drawVeteran,
   drawPointsDrawn,
-  drawResearchMark,
-  drawTradeMark,
-  goldenAgeMark,
-  hurryMark,
   icons,
-  improveMark,
   improvementKinds,
   improvementSpriteOf,
-  greatWorkMark,
-  joinMark,
-  researchMark,
   spriteOf,
   tileSizes,
-  tradeMark,
 } from './icons';
 import { improvementLooks } from '@civ-clone/ui-map/lib/improvementLooks';
 import { greatPersonLooks } from './unitLooks';
 import { unitLooks } from '@civ-clone/ui-map/lib/unitLooks';
 import { civ2UnitAnchors, unitArt } from './unitArt';
 import { yieldsCell } from './joinedCells';
-import {
-  orderMarks,
-  unitActionIcons,
-} from '@civ-clone/ui-assets/lib/unitActionIcon';
 import engineer from './art/people_engineer.png';
 import engineerWoman from './art/people_engineer_f.png';
 import civ1Engineer from './art/civ1/people_engineer.png';
@@ -58,15 +40,14 @@ import { GameScope } from '@civ-clone/ui-platform/lib/registry';
 import { ShownLine } from '@civ-clone/ui-client/lib/shownLines';
 import { citySections } from '@civ-clone/ui-client/lib/citySections';
 import civilopediaKinds from '@civ-clone/ui-client/lib/civilopediaKinds';
-import { neighbourOrders } from '@civ-clone/ui-client/lib/unitActions';
 import { pluginArt } from '@civ-clone/ui-assets/lib/pluginArt';
 import progressBar from '@civ-clone/ui-component-progress-bar/ProgressBar';
 import statPill from '@civ-clone/ui-component-stat-pill/StatPill';
 import { t } from 'i18next';
 import tooltip from '@civ-clone/ui-component-tooltip/Tooltip';
 import { greatGeneralMark } from './marks';
+import greatPeopleOrders from './orders';
 import { unitMarks } from '@civ-clone/ui-client/lib/unitMarks';
-import { unitActionKeys } from '@civ-clone/ui-client/lib/unitActionKeys';
 import { yieldKinds } from '@civ-clone/ui-assets/lib/yieldKinds';
 import { specialistKinds } from '@civ-clone/ui-client/lib/specialists';
 import {
@@ -492,78 +473,14 @@ export default (scope: GameScope): void => {
       ])
     ),
   });
-  scope.register(unitActionKeys, 'CompleteResearch', { key: 'G' });
+  greatPeopleOrders(scope);
   scope.register(unitActionPrompts, 'CompleteResearch', {
     prompt: researchPrompt,
   });
-  scope.register(orderMarks, 'great-people-research', {
-    ...researchMark,
-    drawn: { version: 'great-people-1', draw: drawResearchMark },
-  });
-  scope.register(unitActionIcons, 'CompleteResearch', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-research' },
-  ]);
-  scope.register(unitActionKeys, 'HurryBuild', { key: 'G' });
-  scope.register(orderMarks, 'great-people-hurry', {
-    ...hurryMark,
-    drawn: { version: 'great-people-1', draw: drawHurryMark },
-  });
-  scope.register(unitActionIcons, 'HurryBuild', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-hurry' },
-  ]);
-  scope.register(unitActionKeys, 'TradeMission', { key: 'G' });
-  scope.register(neighbourOrders, 'TradeMission', true);
-  scope.register(orderMarks, 'great-people-trade', {
-    ...tradeMark,
-    drawn: { version: 'great-people-1', draw: drawTradeMark },
-  });
-  scope.register(unitActionIcons, 'TradeMission', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-trade' },
-  ]);
   scope.register(playerStats, 'great-people-golden-age', {
     order: 47,
     pill: goldenAgePill,
   });
-  scope.register(unitActionKeys, 'StartGoldenAge', { key: 'A' });
-  scope.register(orderMarks, 'great-people-golden-age', {
-    ...goldenAgeMark,
-    drawn: { version: 'great-people-1', draw: drawGoldenAgeMark },
-  });
-  scope.register(unitActionIcons, 'StartGoldenAge', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-golden-age' },
-  ]);
-  scope.register(unitActionKeys, 'JoinAsGreatPerson', { key: 'J' });
-  scope.register(orderMarks, 'great-people-join', {
-    ...joinMark,
-    drawn: { version: 'great-people-1', draw: drawJoinMark },
-  });
-  scope.register(unitActionIcons, 'JoinAsGreatPerson', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-join' },
-  ]);
-  // G, as each other kind's own order: the Artist's, with Culture.
-  scope.register(unitActionKeys, 'CreateGreatWork', { key: 'G' });
-  scope.register(orderMarks, 'great-people-great-work', {
-    ...greatWorkMark,
-    drawn: { version: 'great-people-1', draw: drawGreatWorkMark },
-  });
-  scope.register(unitActionIcons, 'CreateGreatWork', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-great-work' },
-  ]);
-  scope.register(unitActionKeys, 'BuildGreatImprovement', { key: 'I' });
-  scope.register(orderMarks, 'great-people-improve', {
-    ...improveMark,
-    drawn: { version: 'great-people-1', draw: drawImproveMark },
-  });
-  scope.register(unitActionIcons, 'BuildGreatImprovement', ({ unit }) => [
-    { type: 'unit', unit, fortified: false, status: '' },
-    { type: 'mark', mark: 'great-people-improve' },
-  ]);
   Object.entries(tileSizes).forEach(([pack, [width, height]]) =>
     scope.register(pluginArt, `great-people-improvements-${pack}`, {
       packs: [pack],
